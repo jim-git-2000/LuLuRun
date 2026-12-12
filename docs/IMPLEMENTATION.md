@@ -35,4 +35,5 @@
 1. 执行 `npm run check` 和 `npm test`。替换图片时同步记录清单、来源和提示词。
 2. 用 `python3 standalone/export_html.py` 重新生成单文件，分别执行 `python3 scripts/check_browser.py` 和 `python3 scripts/check_browser.py --standalone`。截图与日志会保存在 `/tmp/lulur-run-browser-*`。
 3. 在[构建流程](../.github/workflows/android.yml)通过后下载该提交的 debug APK。运行 `python3 scripts/check_apk.py /path/to/app-debug.apk` 检查 ZIP、编译清单特征、签名块结构和游戏资源是否逐字节相同。签名块结构检查不能证明签名者身份。
-4. 按[真机验收](ANDROID_ACCEPTANCE.md)在 Android 上检查安装、输入、后台恢复和连续运行。
+4. CI 单独构建[Android 测试包](../app/src/androidTest/java/com/lulu/run/RunSmokeTest.java)，再次核对 APK 摘要，在[临时 Android 15 模拟器](../scripts/check_emulator.sh)开启飞行模式，检查启动、选择静音、触摸开跑、滑板、系统返回暂停、倒计时、结算存档和重试。`Android-emulator` 附件包含测试截图和结果，测试代码不打进游戏。
+5. 按[真机验收](ANDROID_ACCEPTANCE.md)在 Android 上检查安装、输入、后台恢复和连续运行。

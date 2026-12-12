@@ -8,6 +8,8 @@
 
 这是用于[真机验收](docs/ANDROID_ACCEPTANCE.md)的 debug 签名版本。不同构建的调试签名可能不同。遇到签名冲突时，卸载旧版会清空本地存档。工程没有正式签名材料，也不自动发布。
 
+构建页的 **Android-emulator** 包含 Android 15 模拟器截图、WebView 信息和离线操作测试记录，保留 7 天。安装只需下载 **LuLuRun-Android-debug**。
+
 也可以下载 [单文件版](standalone/LuLuRun.html)，用浏览器打开即可试玩。两种版本分别保存记录。
 
 ## 操作与得分
