@@ -42,6 +42,6 @@ python3 standalone/export_html.py
 
 已有 Firefox 和 geckodriver 时，运行 `python3 scripts/check_browser.py` 检查游戏流程，添加 `--standalone` 可测试单文件版。下载 APK 后可运行 `python3 scripts/check_apk.py /path/to/app-debug.apk` 对照当前源码检查包内资源。
 
-[GitHub Actions](.github/workflows/android.yml) 负责逻辑测试、资源校验、Android lint 和打包。推送到 main 或 master、创建拉取请求，或手动运行工作流都能触发构建。项目用 JDK 17、Gradle 8.11.1、Android Gradle Plugin 8.9.2 和 SDK 35。
+[GitHub Actions](.github/workflows/android.yml) 负责逻辑测试、资源校验、Android lint 和打包。上传前用 Android SDK 的 `apksigner` 验证签名，对照源码检查包内游戏文件，并将 APK 的 SHA-256 写入构建摘要。推送到 main 或 master、创建拉取请求，或手动运行工作流都能触发构建。项目用 JDK 17、Gradle 8.11.1、Android Gradle Plugin 8.9.2 和 SDK 35。
 
 [实现与维护](docs/IMPLEMENTATION.md) · [场景和角色参考](app/src/main/assets/game/art/SOURCE.md) · [背面动作](app/src/main/assets/game/runner/SOURCE.md) · [正面头像](app/src/main/assets/game/pet/SOURCE.md)
