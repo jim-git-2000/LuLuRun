@@ -6,7 +6,9 @@ import android.os.Bundle;
 import android.os.Build;
 import android.graphics.Insets;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -29,8 +31,12 @@ public final class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         FrameLayout container = new FrameLayout(this);
+        container.setBackgroundColor(0xFF176A82);
         webView = new WebView(this);
-        webView.setBackgroundColor(0xFF91DDD6);
+        webView.setBackgroundColor(0xFF37C2EF);
+        webView.setHorizontalScrollBarEnabled(false);
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         container.setOnApplyWindowInsetsListener((view, insets) -> {
             // Android 15 draws edge-to-edge; keep controls clear of cutouts and system bars.
             if (Build.VERSION.SDK_INT >= 30) {
@@ -55,7 +61,7 @@ public final class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return true;
+                return !ORIGIN.equals(request.getUrl().toString());
             }
 
             @Override
@@ -72,7 +78,7 @@ public final class MainActivity extends Activity {
                         : path.endsWith(".png") ? "image/png"
                         : path.endsWith(".json") ? "application/json"
                         : "text/html";
-                    return new WebResourceResponse(mime, "UTF-8", stream);
+                    return new WebResourceResponse(mime, path.endsWith(".png") ? null : "UTF-8", stream);
                 } catch (IOException exception) {
                     return missing();
                 }
@@ -92,6 +98,14 @@ public final class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     private void enterFullscreen() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController bars = getWindow().getInsetsController();
+            if (bars != null) {
+                bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                bars.hide(WindowInsets.Type.systemBars());
+                return;
+            }
+        }
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
@@ -131,6 +145,9 @@ public final class MainActivity extends Activity {
     protected void onDestroy() {
         if (webView != null) {
             webView.stopLoading();
+            if (webView.getParent() instanceof ViewGroup) {
+                ((ViewGroup) webView.getParent()).removeView(webView);
+            }
             webView.destroy();
             webView = null;
         }

@@ -1,0 +1,65 @@
+{
+  "cover": {
+    "file": "cover.png",
+    "width": 887,
+    "height": 1774,
+    "cacheEdge": 1600,
+    "sha256": "f4cba02d600ecfd3cfc844dab3360a73fd2b0514385decfcc0a5edfaf9b853df"
+  },
+  "logo": {
+    "file": "logo.png",
+    "width": 2172,
+    "height": 724,
+    "cacheEdge": 1120,
+    "sha256": "a26c04bdf90ea7c4c5a00c2134de1506318ec37e84694b09efd7019a25fd1f14"
+  },
+  "coast": {
+    "file": "coast.png",
+    "width": 1254,
+    "height": 1254,
+    "cacheEdge": 896,
+    "sha256": "10ed7cba57a88563db1906dce128c86774599db97fa40bb8a53a7fd8a44fc247"
+  },
+  "tree": {
+    "file": "tree.png",
+    "width": 1199,
+    "height": 1312,
+    "cacheEdge": 320,
+    "sha256": "c43afcf7a32bfc5ea95fef51c44e87c4599996a51196227d92e8e820dc69cd77"
+  },
+  "cafe": {
+    "file": "cafe.png",
+    "width": 1168,
+    "height": 1346,
+    "cacheEdge": 512,
+    "sha256": "f5ee1d63a98e144a93d49ada81766c2326097d6f5a484f07f69caf444c1fb35b"
+  },
+  "tram": {
+    "file": "tram.png",
+    "width": 1145,
+    "height": 1374,
+    "cacheEdge": 512,
+    "sha256": "35c91aa065d223ed8d60a509425945c3927296c2e6f8783984ba686da22eba74"
+  },
+  "fair": {
+    "file": "fair.png",
+    "width": 1254,
+    "height": 1254,
+    "cacheEdge": 896,
+    "sha256": "df251c622be4ed5ae619b4d79113a0fbfa7731a0434e3c3c7fb35ab52c2052cb"
+  },
+  "harbor": {
+    "file": "harbor.png",
+    "width": 1254,
+    "height": 1254,
+    "cacheEdge": 896,
+    "sha256": "bbfe07d4ed273754aa30a88251b13047e151eebc5a9457e85ada2ef5fcc8164f"
+  },
+  "station": {
+    "file": "station.png",
+    "width": 1536,
+    "height": 1024,
+    "cacheEdge": 256,
+    "sha256": "5d1e168b5ebfad1481115d87d73549a4f24efa62a7a1bb666365ef45936dda48"
+  }
+}

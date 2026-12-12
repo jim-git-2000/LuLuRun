@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description='使用已安装 Firefox 检查游戏；不下载浏览器或依赖。')
 parser.add_argument('--firefox')
 parser.add_argument('--geckodriver')
+parser.add_argument('--standalone', action='store_true', help='直接打开导出的单文件版')
 args = parser.parse_args()
 def binary(explicit, name):
     snap = Path('/snap/firefox/current/usr/lib/firefox') / name
@@ -68,14 +69,22 @@ try:
     caps = {'capabilities': {'alwaysMatch': {'browserName': 'firefox', 'moz:firefoxOptions': {'binary': firefox, 'args': ['-headless'], 'prefs': {'media.autoplay.default': 0}}}}}
     session = request('POST', '/session', caps)['sessionId']
     request('POST', f'/session/{session}/window/rect', {'width': 390, 'height': 930})
-    request('POST', f'/session/{session}/url', {'url': f'http://127.0.0.1:{server.server_port}'})
-    for _ in range(100):
+    game_url = (ROOT / 'standalone/LuLuRun.html').as_uri() if args.standalone else f'http://127.0.0.1:{server.server_port}'
+    request('POST', f'/session/{session}/url', {'url': game_url})
+    for _ in range(200):
         if js('return !document.getElementById("start").disabled'): break
         time.sleep(.1)
     check('!document.getElementById("start").disabled', 'all frames loaded')
     js('document.getElementById("app").style.width="390px"; window.dispatchEvent(new Event("resize"))')
-    js('window.testErrors=[]; window.addEventListener("error", e=>testErrors.push(e.message)); document.getElementById("controls-toggle").click();')
+    js('window.testErrors=[]; window.addEventListener("error", e=>testErrors.push(e.message)); window.byId=id=>document.getElementById(id);')
     shot('home')
+    if args.standalone:
+        check('performance.getEntriesByType("resource").every(e=>e.name.startsWith("data:"))', 'standalone game has no external resources')
+    js('byId("route-open").click()')
+    check('!byId("route-screen").hidden && byId("stop-1").disabled', 'future starting stops begin locked')
+    js('window.handleBack(); byId("board-open").click(); byId("deck-1").click()')
+    check('!byId("board-screen").hidden && byId("shop-tip").textContent.includes("120")', 'insufficient coins cannot purchase a board')
+    js('byId("board-close").click(); byId("settings-open").click(); byId("controls-toggle").click(); byId("settings-close").click()')
     js('document.getElementById("help-open").click()')
     check('!document.getElementById("help-screen").hidden', 'help opens')
     js('document.getElementById("help-close").click(); document.getElementById("start").click()')
@@ -117,6 +126,9 @@ try:
     js('document.dispatchEvent(new KeyboardEvent("keydown", {key:"W"}))')
     time.sleep(.1)
     shot('uppercase-jump')
+    js('byId("board-action").click()')
+    time.sleep(.2)
+    check('byId("board-action").dataset.state==="active"', 'board activates and shows remaining time')
     js('document.getElementById("pause").click(); document.getElementById("quit").click()')
     check('!document.getElementById("home").hidden', 'quit returns home')
     check('JSON.parse(localStorage.getItem("lulu.run.v1")).runs===2', 'each completed run saved once')

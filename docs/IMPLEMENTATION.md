@@ -1,32 +1,38 @@
-# 实现与维护说明
+# 实现与维护
 
-## 运行边界
+## 工程边界
 
-Android 宿主从 APK 读取本地页面，通过 `https://lulu.local/` 映射到 `assets/game/`。该地址只用于 WebView 的本地来源隔离，不需要 DNS 或服务器。宿主返回 HTML、JavaScript、CSS、PNG 与 JSON 对应的 MIME 类型，拦截其他请求；应用不申请网络权限。页面 CSP 允许同源读取两份资源清单。
+[MainActivity](../app/src/main/java/com/lulu/run/MainActivity.java) 在系统 WebView 中拦截本地来源 `https://lulu.local/`，从 APK 的 `assets/game/` 读取页面和资源。应用不申请网络权限，不开放文件或内容提供程序访问。宿主负责竖屏全屏、屏幕安全区、返回键和切后台暂停。
 
-`core.js` 负责固定时间步模拟、碰撞、道具、分数与动画选帧；`game.js` 负责画面、音频、输入和页面状态；Java 宿主负责全屏、安全区和生命周期。构建配置、SDK 与 APK 产出保持由现有 GitHub Actions 管理。
+- [core.js](../app/src/main/assets/game/core.js) 处理跑道、动作、道具、得分、动画选帧和存档校正，可直接用 Node 测试。
+- [scene.js](../app/src/main/assets/game/scene.js) 在 Canvas 上绘制轨道、车辆、地面和车顶、角色、拾取效果及滑板预览。
+- [game.js](../app/src/main/assets/game/game.js) 处理资源加载、菜单、输入、Web Audio 和本地记录。界面结构和样式在 [index.html](../app/src/main/assets/game/index.html) 与 [style.css](../app/src/main/assets/game/style.css)。
 
-## 状态与记录
+## 仿真与绘制
 
-主页开始后进入运行状态，暂停后必须经过 3 秒倒数才恢复。失去焦点、隐藏页面、Android 切后台或倒数中断都返回暂停窗口；切换页面状态会清除未完成的手势。方向键及大小写 WASD 控制移动，长按 Esc 不重复触发暂停切换。
+逻辑按每秒 120 步推进，单次更新最多计入 0.1 秒。游戏从 16 米/秒开始，最高为 32 米/秒。跑道横坐标按道宽计，换道会经过中间位置。碰撞采用当时的实际位置。纵向距离 `z` 表示玩家离相遇点还有多远。迎面电车以相对速度系数换算可见车头位置，车头抵达时判定碰撞，车身经过期间禁止从侧面进入。
 
-碰撞或主动结束本局时只结算一次。浏览器 `pagehide` 只暂停，避免页面从往返缓存恢复后仍继续游玩却无法记录新增进度。尚未结算的一局在刷新、关闭或系统杀进程后不保证恢复；已有结算记录和设置保存在 `lulu.run.v1`，存储不可用时游戏仍可进行并提示保存失败。
+每排至多占两条跑道，普通障碍排间隔至少 31 米。坡道长 12 米，车顶长 26 米，车尾到下一排留 34 米。角色沿坡道上升，离开支撑面后加速落下。跳跃高度叠加在当前支撑面上，普通金币检查高度，磁铁忽略跑道和高度。场景每 450 米切换，最后 45 米渐变到下一站。出发站只决定沿途风景顺序。
 
-## 动画与内存
+每次开始一局按种子生成路线。首次完成 220 米前，开场依次安排路栏、横杆、木箱、坡道和电车。初次接近路栏与横杆且尚未做出相应动作时，局部放慢仿真，动作生效后恢复。完成引导后重新开局会随机组合开场障碍。
 
-主页帧从 `pet/manifest.json` 读取，跑酷帧从 `runner/manifest.json` 读取。文件顺序、坐标基准、画布尺寸和动作时间参数不在绘制代码中重复保存。
+## 输入与保存
 
-- `strideMeters`：完整跑步循环对应的前进距离，因此加速会自然提高步频，暂停时动作冻结。
-- `phaseEnds.jump` / `phaseEnds.slide`：各帧在完整动作中结束的比例，严格递增且末项为 1。低姿滑行的中段保留较长显示时间。
-- `anchorX` / `anchorY`：画布中的角色定位基准，不一定等于每帧最低像素。跳跃高度由逻辑层控制，不额外拉伸图片。
-- `bounds`、SHA-256 和 PNG 校验用于检查资源是否被替换、损坏或裁掉边缘，不能代替人工检查动作质量。
+触控在移动或抬指时识别滑动，每次手势最多执行一个方向。短距离双击或滑板按钮开启保护。切换页面、暂停或取消触控时丢弃旧手势。失焦、页面隐藏或宿主暂停都会中断跑动和恢复倒数，回来后必须主动继续。菜单内返回先关闭当前菜单。
 
-资源准备完成前禁用开始按钮，显示完成帧数；清单或单张图片加载超过 15 秒会失败并提供重新加载入口。图片使用两个解码任务，每帧建立 512 × 512 Canvas 绘制缓存，随后释放代码对源图片的引用。28 张缓存的理论像素容量共 28 MiB，原尺寸图片直接常驻时约 108 MiB；浏览器仍可能保留解码缓存和 GPU 副本，这些数字不是进程峰值内存测量。
+沿用 `lulu.run.v1` 存储键。旧记录的最高分、局数、累计里程、金币与设置保留，补齐解锁滑板、出发站和个人纪录。碰撞和主动结束都只结算一次，`pagehide` 只暂停。系统在结算前结束进程会丢失本局进度，清除应用数据或卸载会清除记录。存储写入失败时会提示，当前页面可继续游戏。
 
-## 修改与验证
+## 美术与缓存
 
-修改逻辑或资源后执行 `npm run check` 和 `npm test`，无需安装 npm 依赖。资源检查使用 Python 标准库校验透明 PNG、清单和本地文档链接。替换动画时先更新资源来源、提示词和清单，再验证全部动作切换。
+- [art 清单](../app/src/main/assets/game/art/manifest.json) 登记封面、标题、三张沿途远景、钟楼、店铺、橘树和车头。图标原图另放在 Android 资源目录。[美术说明](../app/src/main/assets/game/art/SOURCE.md) 记录 LuLuCamera 参考与生成提示词。
+- [runner 清单](../app/src/main/assets/game/runner/manifest.json) 决定背面动作的文件顺序、原图尺寸、脚底锚点、步幅和阶段。跑动按经过的距离选帧，跳跃与滑行按剩余动作时间选帧。饰品跟随姿势与头顶高度。
+- [pet 清单](../app/src/main/assets/game/pet/manifest.json) 提供暂停和结算的正面待机头像。
 
-`python3 scripts/check_browser.py` 是可选的真实 Firefox 页面检查，使用已安装 Firefox / geckodriver，运行本地临时 HTTP 服务。检查加载、开始、跳跃、滑行、暂停、恢复中断、结算、重新开始、设置保存和窄屏界面；退出时关闭服务和浏览器，截图与日志保留在 `/tmp/lulur-run-browser-*` 供复核。Firefox 结果不能证明 Android WebView 兼容性。
+清单和单张图片分别设有 15 秒超时。最多同时解码两张图，核对原尺寸后建立缓存。16 张跑酷帧缓存边长 384 像素，12 张头像帧边长 256 像素，沿线美术按清单等比缩放。37 张绘制缓存按每像素 4 字节约占 29.9 MiB。主画布、图片解码和 GPU 纹理的实际开销需在手机上另测。
 
-正式验证仍以 CI 的 Android lint、APK 构建与[真机验收](ANDROID_ACCEPTANCE.md)为准。项目不自动提交、推送或发布，也不为验证安装 SDK 或浏览器。
+## 修改后检查
+
+1. 执行 `npm run check` 和 `npm test`。替换图片时同步记录清单、来源和提示词。
+2. 用 `python3 standalone/export_html.py` 重新生成单文件，分别执行 `python3 scripts/check_browser.py` 和 `python3 scripts/check_browser.py --standalone`。截图与日志会保存在 `/tmp/lulur-run-browser-*`。
+3. 在[构建流程](../.github/workflows/android.yml)通过后下载该提交的 debug APK。运行 `python3 scripts/check_apk.py /path/to/app-debug.apk` 检查 ZIP、编译清单特征、签名块结构和游戏资源是否逐字节相同。签名块结构检查不能证明签名者身份。
+4. 按[真机验收](ANDROID_ACCEPTANCE.md)在 Android 上检查安装、输入、后台恢复和连续运行。

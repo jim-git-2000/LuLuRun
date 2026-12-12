@@ -1,6 +1,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { Run, HAZARDS, sanitizeSave, animationIndex, JUMP_TIME, SLIDE_TIME } = require('../app/src/main/assets/game/core.js');
+const {
+  Run, HAZARDS, sanitizeSave, selectBoard, animationIndex, JUMP_TIME, SLIDE_TIME,
+  RAMP, DECK, ROOF, front, SECTION, BOARD_TIME, CHAIN_TIME, COOLDOWN, BOARDS
+} = require('../app/src/main/assets/game/core.js');
 const animation = require('../app/src/main/assets/game/runner/manifest.json');
 
 function emptyRun() {
@@ -182,7 +185,10 @@ test('finished run stops producing distance, coins and duplicate crash events', 
 });
 
 test('corrupt or future saves cannot break scores or settings', () => {
-  assert.deepEqual(sanitizeSave(null), { best: 0, bank: 0, runs: 0, distance: 0, sound: true, buttons: false, tutorial: false });
+  assert.deepEqual(sanitizeSave(null), {
+    best: 0, bank: 0, runs: 0, distance: 0, bestChain: 0, furthest: 0, sound: true, music: true,
+    buttons: false, tutorial: false, owned: ['citrus'], board: 'citrus', stop: 0
+  });
   const save = sanitizeSave({ best: -10, bank: Infinity, runs: '3', distance: 2.9, sound: false, buttons: true });
   assert.equal(save.best, 0); assert.equal(save.bank, 0); assert.equal(save.runs, 0);
   assert.equal(save.distance, 2); assert.equal(save.sound, false); assert.equal(save.buttons, true);
@@ -211,4 +217,150 @@ test('jump and slide use their complete one-shot timeline, including the last fr
     run[name] = 0;
     assert.equal(animationIndex(run, name, animation), animation.groups[name].length - 1);
   }
+});
+
+test('v1 records migrate without losing settings or buying extra boards', () => {
+  const old = { bank: 145, runs: 3, distance: 765, best: 500, buttons: true, tutorial: true, sound: false };
+  const save = sanitizeSave(old);
+  for (const key in old) assert.equal(save[key], old[key]);
+  assert.deepEqual(save.owned, ['citrus']);
+  assert.equal(save.board, 'citrus');
+  assert.equal(save.stop, 0);
+  assert.deepEqual(sanitizeSave(save), save);
+  const corrupt = sanitizeSave({ owned: ['bad', 'bad', 'berry', 'berry'], board: 'comet', stop: 99, furthest: 550 });
+  assert.equal(corrupt.stop, 1);
+  assert.equal(corrupt.board, 'citrus');
+  assert.deepEqual(corrupt.owned, ['citrus', 'berry']);
+});
+
+test('a board is paid for once, valid selection and balance survive reload', () => {
+  const paid = BOARDS[1];
+  const save = sanitizeSave({ bank: paid.price - 1 });
+  assert.equal(selectBoard(save, 'bad'), false);
+  assert.equal(selectBoard(save, paid.id), false);
+  assert.equal(save.bank, paid.price - 1);
+  save.bank++;
+  assert.ok(selectBoard(save, paid.id));
+  assert.equal(save.bank, 0);
+  assert.ok(selectBoard(save, 'citrus'));
+  assert.ok(selectBoard(save, paid.id));
+  assert.deepEqual(sanitizeSave(JSON.parse(JSON.stringify(save))), save);
+  assert.equal(save.bank, 0);
+});
+
+test('one board charge absorbs a hit, preserves shield and recharges only during play', () => {
+  const run = emptyRun();
+  run.shield = 9;
+  assert.ok(run.input('board'));
+  assert.equal(run.input('board'), false);
+  run.add('train', 1, 1);
+  advance(run, .2);
+  assert.equal(run.board, 0);
+  assert.ok(run.shield > 8);
+  assert.ok(run.cooldown > COOLDOWN - .2);
+  assert.equal(run.input('board'), false);
+  run.pause(); const remaining = run.cooldown; advance(run, 2);
+  assert.equal(run.cooldown, remaining);
+  run.resume(); advance(run, COOLDOWN);
+  assert.ok(run.input('board'));
+  advance(run, BOARD_TIME);
+  assert.equal(run.board, 0);
+  assert.equal(run.cooldown, COOLDOWN);
+  assert.equal(run.drainEvents().filter(e => e.type === 'board-break').length, 1);
+});
+
+test('streak multipliers apply only to new coins, stop after gaps and never inflate the bank', () => {
+  const run = emptyRun();
+  for (let i = 1; i <= 21; i++) run.add('coin', 1, i * .8);
+  advance(run, 1.1);
+  assert.equal(run.chain, 21);
+  assert.equal(run.multiplier, 3);
+  assert.equal(run.score, Math.floor(run.distance) + 100 + 200 + 30);
+  assert.equal(run.coins, 21);
+  const timers = run.chainTime;
+  run.pause(); advance(run, 5); assert.equal(run.chainTime, timers);
+  run.resume(); advance(run, CHAIN_TIME);
+  assert.equal(run.multiplier, 1);
+  assert.equal(run.chain, 0);
+  assert.equal(run.bestChain, 21);
+  run.add('coin', 1, 1); advance(run, .2);
+  assert.equal(run.bonus, 120);
+  assert.deepEqual(run.drainEvents().filter(e => e.type === 'combo').map(e => e.value), [2, 3]);
+});
+
+test('ramp raises the floor, supports a jump and drops back to the road after the roof', () => {
+  const run = emptyRun();
+  run.add('ramp', 1, 1);
+  run.add('coin', 1, 1 + RAMP + 1, ROOF);
+  run.add('coin', 1, 1 + RAMP + 1, 0);
+  advance(run, .4);
+  assert.ok(run.lift > 0 && run.lift < ROOF);
+  advance(run, .55);
+  assert.equal(run.lift, ROOF);
+  assert.equal(run.coins, 1);
+  assert.ok(run.input('jump')); advance(run, .45);
+  assert.ok(run.elevation > ROOF + .9);
+  advance(run, .55);
+  assert.equal(run.elevation, ROOF);
+  while (run.distance < 1 + RAMP + DECK + 1) run.update(1 / 60);
+  assert.ok(run.lift > 0 && run.lift < ROOF);
+  advance(run, .5);
+  assert.equal(run.lift, 0);
+  assert.equal(run.roofs, 1);
+  assert.equal(run.drainEvents().filter(e => e.type === 'roof').length, 1);
+});
+
+test('long vehicle sides block late entry and allow an exit off the roof', () => {
+  const run = emptyRun();
+  run.add('ramp', 1, 1); advance(run, 1);
+  assert.ok(run.input('right')); advance(run, .6);
+  assert.equal(run.elevation, 0);
+  assert.equal(run.input('left'), false);
+  advance(run, 1.2); assert.ok(run.input('left'));
+  const train = emptyRun();
+  train.add('train', 0, 2);
+  assert.ok(front(train.objects[0]) > train.objects[0].z);
+  advance(train, .25); assert.equal(train.input('left'), false);
+  advance(train, .75); assert.ok(train.input('left'));
+  const hit = emptyRun();
+  hit.add('train', 1, 6); hit.input('jump'); advance(hit, .5);
+  assert.equal(hit.reason, 'train');
+});
+
+test('stop changes, pickups and timers are independent of frame frequency', () => {
+  const simulate = fps => {
+    const run = emptyRun();
+    run.distance = SECTION - 3;
+    run.add('ramp', 1, 1);
+    run.add('magnet', 1, 17, ROOF);
+    run.add('coin', 2, 24);
+    advance(run, 2, fps);
+    return [run.stop, run.time, run.coins, run.lift, run.distance, run.drainEvents()];
+  };
+  const result = simulate(30);
+  assert.equal(result[0], 1);
+  assert.equal(result[2], 1);
+  assert.deepEqual(result, simulate(60));
+  assert.deepEqual(result, simulate(120));
+  assert.equal(result[5].filter(e => e.type === 'stop').length, 1);
+});
+
+test('following the opening trail teaches jump, slide, dodge, roof and magnet in order', () => {
+  const run = new Run(123); run.start();
+  const seen = [];
+  for (let frame = 0; frame < 900; frame++) {
+    const item = run.objects.find(i => !i.resolved && HAZARDS.includes(i.kind) && i.z <= run.speed * .48);
+    if (item && !seen.includes(item.id)) {
+      seen.push(item.id);
+      run.input({ hurdle: 'jump', gate: 'slide', crate: 'left', train: 'right' }[item.kind]);
+    }
+    run.update(1 / 60);
+    assert.equal(run.state, 'running');
+  }
+  assert.equal(run.roofs, 1);
+  assert.ok(run.coins >= 45);
+  assert.ok(run.magnet > 0);
+  const events = run.drainEvents();
+  assert.deepEqual(events.filter(e => e.type === 'clear').map(e => e.kind), ['hurdle', 'gate']);
+  assert.equal(events.some(e => e.type === 'shield-break'), false);
 });

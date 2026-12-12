@@ -19,10 +19,12 @@ def replace_once(text, original, replacement):
 def export():
     manifests = {}
     images = {}
-    for directory in ('pet', 'runner'):
+    for directory in ('pet', 'runner', 'art'):
         manifest = json.loads((GAME / directory / 'manifest.json').read_text(encoding='utf-8'))
         manifests[f'{directory}/manifest.json'] = manifest
         groups = manifest['groups'] if directory == 'runner' else manifest
+        if directory == 'art':
+            groups = {'art': manifest.values()}
         for frames in groups.values():
             for frame in frames:
                 path = f'{directory}/{frame["file"]}'
@@ -32,7 +34,7 @@ def export():
                 images[path] = 'data:image/png;base64,' + base64.b64encode(data).decode('ascii')
     payload = json.dumps({'manifests': manifests, 'images': images}, ensure_ascii=True, separators=(',', ':'))
     scripts = ['window.LULU_EMBEDDED=' + payload.replace('<', '\\u003c') + ';']
-    for name in ('core.js', 'game.js'):
+    for name in ('core.js', 'scene.js', 'game.js'):
         source = (GAME / name).read_text(encoding='utf-8')
         if name == 'game.js':
             start = source.index('    async function readManifest(path) {')
@@ -56,13 +58,14 @@ def export():
         raise ValueError('Expected exactly one CSP')
     for original, replacement in {
         '<link rel="stylesheet" href="style.css">': '<style>' + css + '</style>',
-        '<script defer src="core.js"></script>': '',
-        '<script defer src="game.js"></script>': '',
+        '  <script defer src="core.js"></script>\n': '',
+        '  <script defer src="scene.js"></script>\n': '',
+        '  <script defer src="game.js"></script>\n': '',
         '</body>': ''.join('<script>' + script + '</script>\n' for script in scripts) + '</body>',
     }.items():
         html = replace_once(html, original, replacement)
     OUTPUT.write_text(html, encoding='utf-8')
-    print(f'Exported {OUTPUT} ({OUTPUT.stat().st_size / 1024 / 1024:.2f} MiB, {len(images)} embedded frames)')
+    print(f'Exported {OUTPUT} ({OUTPUT.stat().st_size / 1024 / 1024:.2f} MiB, {len(images)} embedded images)')
 
 
 if __name__ == '__main__':

@@ -1,63 +1,47 @@
-# LuLu 跑跑
+# 噜噜跑跑 · 橘子海岸
 
-一个 Android 竖屏、离线的三跑道跑酷游戏，搭配阳光小镇、透视街道和原创障碍物。使用 Canvas 2.5D 渲染与 Android 系统 WebView 宿主，不是完整 3D 引擎游戏。
+一款竖屏、离线的 Android 三跑道游戏。带着小鸟包的噜噜从海岸车站出发，穿过游乐场和夜色港湾。噜妹在首页的电车里挥手。游戏没有广告、内购、账号或网络权限。
 
-角色参考 LuLuPet 与公开噜噜背影图片重新绘制：奔跑、跳跃和低姿滑行均背对玩家，使用 16 张独立透明序列帧。奔跑保持统一机位和身体基准，步频随前进速度变化；主页保留原有正面待机动画。[资源来源](app/src/main/assets/game/runner/SOURCE.md)和[逐帧提示词](app/src/main/assets/game/runner/PROMPT.md)随项目保存。
+## 下载与安装
 
-## 已实现
+打开 [Android APK 构建记录](https://github.com/jim-git-2000/LuLuRun/actions/workflows/android.yml)，选择对应提交的成功构建，在 **Artifacts** 下载 **LuLuRun-Android-debug**。解压后把 `app-debug.apk` 传到 Android 8.0 及以上手机，打开安装。首页热身完成后点 **开始跑跑**。
 
-- 左右滑动换道，上滑跳跃，下滑滑行；可选屏幕辅助按键。
-- 木箱需要换道；橙白路栏可以跳过；绿色横杆需要滑行或换道。
-- 随机生成障碍和金币，每排保留至少一条安全跑道；随距离逐渐加速。
-- 护盾抵挡一次碰撞，磁铁吸取三条跑道上的金币，道具持续 9 秒。
-- 本局显示小目标、距离和金币；结算后保存最高分、累计金币、累计距离和局数，声音与辅助按键设置也在本地保存。
-- 开始、暂停、恢复倒数、碰撞结算和再来一局；切后台或失去焦点自动暂停。
-- 本地合成音效和轻音乐，可一键静音。无需账户、广告、联网权限或服务器。
+这是用于[真机验收](docs/ANDROID_ACCEPTANCE.md)的 debug 签名版本。不同构建的调试签名可能不同。遇到签名冲突时，卸载旧版会清空本地存档。工程没有正式签名材料，也不自动发布。
 
-金币目前用于计分与累计展示，没有商店或内购。角色使用本地序列帧，不是可自由旋转的 3D 模型。
+也可以下载 [单文件版](standalone/LuLuRun.html)，用浏览器打开即可试玩。两种版本分别保存记录。
 
-## 获取 Android APK
+## 操作与得分
 
-本项目按工作区约定由 GitHub Actions 正式构建；没有在本机安装 SDK 或打包环境。
+| 操作 | 用途 |
+| --- | --- |
+| 左右滑动 | 切换一条跑道，绕开大木箱和迎面红色电车 |
+| 向上滑动 | 跳过橙白路栏，收集弧线上的金币 |
+| 向下滑动 | 钻过蓝色横杆，或在空中提前落地 |
+| 跑上绿色坡道 | 登上停靠的车厢，沿车顶收集金币和道具 |
+| 双击屏幕或点右下角滑板 | 10 秒内抵挡一次碰撞，用完后充能 22 秒 |
+| 左上角暂停键或系统返回键 | 暂停游戏，继续时倒数 3 秒 |
 
-1. 将工程放入你自己的 GitHub 仓库并推送（需你明确要求后才由代理执行）。
-2. 在仓库 **Actions → Android APK → Run workflow** 启动构建；向 `main` / `master` 推送也会触发。
-3. 构建成功后，在该次运行的 **Artifacts** 下载 `LuLuRun-Android-debug`，解压得到 `app-debug.apk`。
-4. 在 Android 8.0 或以上手机上手动安装，并完成[真机验收](docs/ANDROID_ACCEPTANCE.md)。
+首次跑过 220 米前有动作提示，前两个障碍会在需要操作时短暂减速。**设置** 里可以打开屏幕方向键、关闭背景音乐或静音。
 
-该产物是用于手动验收的 debug 签名 APK；不自动部署、不发布商店。不同 CI 运行的默认 debug 签名可能变化，若覆盖安装提示签名冲突，先卸载旧测试版；卸载会清除本地记录。正式发布需要固定签名和后续真机验收。本项目没有创建或保存私钥。
+- 每跑 1 米得 1 分，每枚金币得 10 分。两次拾取间隔不超过 2.2 秒时连续计数。收满 10 枚和 20 枚后，后续金币分别得 2 倍和 3 倍分。倍率只影响得分。
+- 青色护盾可挡一次碰撞，红色磁铁自动吸取三条跑道上的金币，两者持续 9 秒。同时拥有护盾和滑板时优先消耗滑板。
+- 每 450 米切换到下一站。单局跑到 450 米、900 米并结算后，可在首页点站名，选择从 **落日乐园** 或 **星灯港湾** 出发。
+- 结算后金币进入 **滑板屋**。橘子汽水免费，莓莓甜心和星海彗星分别需要 120 和 320 枚金币。解锁一次即可反复切换，保护效果相同。
 
-构建固定使用 JDK 17、Gradle 8.11.1、Android Gradle Plugin 8.9.2、compile/target SDK 35。版本兼容性依据 [Android 官方 AGP 8.9 说明](https://developer.android.com/build/releases/agp-8-9-0-release-notes)。CI 通过 `gradle/actions/setup-gradle` 提供固定 Gradle，本项目不附带 wrapper 二进制；已有 Android Studio 环境可按这些版本打开工程。
+## 开发与验证
 
-## 本地轻量检查与预览
-
-使用已经安装的 Node 20+ 与 Python 3，不需要 `npm install`：
+已有 Node 20+ 和 Python 3 时，直接在项目根目录运行，无需安装 npm 依赖。
 
 ```bash
 npm run check
 npm test
+python3 standalone/export_html.py
 ```
 
-第一项检查 JavaScript 语法、XML、页面引用、文档链接和角色资源；背面帧还检查 PNG 校验码、实际透明边界、边缘裁切及播放参数。第二项验证跑道生成、碰撞、道具、暂停和动画时间线。正式 Android lint / build 在 CI 执行。
+使用本地浏览器预览时运行 `python3 -m http.server 8080 --bind 127.0.0.1 --directory app/src/main/assets/game`，然后访问 `http://127.0.0.1:8080`。方向键或 WASD 控制动作，空格跳跃，B 启动滑板，Esc 返回。
 
-如已安装浏览器，可启动本地预览：
+已有 Firefox 和 geckodriver 时，运行 `python3 scripts/check_browser.py` 检查游戏流程，添加 `--standalone` 可测试单文件版。下载 APK 后可运行 `python3 scripts/check_apk.py /path/to/app-debug.apk` 对照当前源码检查包内资源。
 
-```bash
-python3 -m http.server 8080 --bind 127.0.0.1 --directory app/src/main/assets/game
-```
+[GitHub Actions](.github/workflows/android.yml) 负责逻辑测试、资源校验、Android lint 和打包。推送到 main 或 master、创建拉取请求，或手动运行工作流都能触发构建。项目用 JDK 17、Gradle 8.11.1、Android Gradle Plugin 8.9.2 和 SDK 35。
 
-打开 `http://127.0.0.1:8080`；桌面用方向键 / WASD，空格跳跃，Esc 暂停。该页面只是开发预览，交付目标为 Android APK。
-
-如已安装 Firefox 和 geckodriver，还可执行 `python3 scripts/check_browser.py`，检查真实页面流程并将截图、日志保存至 `/tmp/lulur-run-browser-*`。脚本不会安装浏览器；不在 PATH 中时可用 `--firefox` 和 `--geckodriver` 指定已有程序。它需要本地回环端口权限，不能替代 Android 真机验收。
-
-## 工程入口
-
-- [Android 宿主](app/src/main/java/com/lulu/run/MainActivity.java)：拦截本地虚拟 HTTPS 地址、屏幕安全区、全屏与生命周期。
-- [游戏逻辑](app/src/main/assets/game/core.js)：固定时间步推进、障碍、碰撞、道具与计分。
-- [绘制与交互](app/src/main/assets/game/game.js)：Canvas 场景、角色帧、手势、界面和音频。
-- [资源来源](app/src/main/assets/game/pet/SOURCE.md)：原始 LuLuPet 资源路径与用途。
-- [背面跑酷动作](app/src/main/assets/game/runner/SOURCE.md)：16 张独立透明序列帧、帧顺序、脚底锚点与生成提示词。
-- [构建流程](.github/workflows/android.yml)：检查并产出可下载 APK 与 Android lint 报告。
-- [实现与维护说明](docs/IMPLEMENTATION.md)：状态流转、资源加载、动画参数与修改后的验证方式。
-
-当前仓库内容和本地检查不能代替 APK 构建成功或真机验收；后两项以实际 CI 和手机运行结果为准。
+[实现与维护](docs/IMPLEMENTATION.md) · [场景和角色参考](app/src/main/assets/game/art/SOURCE.md) · [背面动作](app/src/main/assets/game/runner/SOURCE.md) · [正面头像](app/src/main/assets/game/pet/SOURCE.md)

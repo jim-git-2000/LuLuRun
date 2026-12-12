@@ -53,10 +53,11 @@
 
 - 产品：Android 竖屏、离线、三跑道的 LuLu 跑酷游戏；采用 Canvas 2.5D 场景与本地角色序列帧，不依赖在线服务。
 - `app/src/main/java/com/lulu/run/`：Android 宿主，仅负责本地页面加载、全屏和生命周期。
-- `app/src/main/assets/game/`：游戏页面、样式与脚本；`core.js` 为可独立验证的逻辑，`game.js` 为绘制、声音与交互。
+- `app/src/main/assets/game/`：游戏页面、样式与脚本；`core.js` 为可独立验证的逻辑，`scene.js` 负责 Canvas 场景与角色绘制，`game.js` 负责加载、声音与交互。
+- `app/src/main/assets/game/art/`：只放游戏实际使用的封面和沿线风景，文件名使用小写英文，`manifest.json` 登记路径、尺寸和校验值，`SOURCE.md` 记录 LuLuCamera 参考和生成提示词。替换时同步清理未使用的图，不打包参考截图或修改来源项目。
 - `app/src/main/assets/game/pet/`：从 LuLuPet 复制的角色动画，仅保留游戏使用的帧；来源和命名记入该目录的 `SOURCE.md`，不修改来源项目。
 - `app/src/main/assets/game/runner/`：以 LuLuPet 与公开噜噜图片为参考生成的背面跑酷帧；参考来源记入 `SOURCE.md`，提示词记入 `PROMPT.md`。正式资源优先使用逐帧生成的透明 PNG；存在跨格污染的图集不得由游戏加载。奔跑、跳跃、滑行始终背对镜头，不用正面行走或压扁立绘冒充动作。`manifest.json` 是文件、尺寸、锚点和播放参数的唯一来源，运行时与资源检查共同读取，禁止在代码中重复维护帧表。
-- `app/src/main/res/`：Android 图标、主题及字符串；资源使用小写下划线命名。
+- `app/src/main/res/`：Android 图标、主题及字符串；资源使用小写下划线命名。`drawable-nodpi/` 放启动图标原图，不随屏幕密度放大；`drawable/` 保存图标的适配 XML，替换时移除不再引用的图片。
 - `tests/`：Node 内置测试运行器执行的逻辑验证，不引入 npm 依赖；正式验证与 APK 打包由 `.github/workflows/android.yml` 完成。
 - `scripts/`：标准库实现的本地轻量检查；本地可执行语法、资源完整性和游戏逻辑检查，不安装开发环境。
 - `docs/`：中文玩法、实现和真机验收说明；不存放构建输出。

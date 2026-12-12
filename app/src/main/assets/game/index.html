@@ -2,86 +2,192 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#173f43">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#22baf1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'">
-  <title>LuLu 跑跑</title>
+  <title>噜噜跑跑 · 橘子海岸</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="core.js"></script>
+  <script defer src="scene.js"></script>
   <script defer src="game.js"></script>
 </head>
 <body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <symbol id="i-best" viewBox="0 0 32 32">
+      <path d="M8 7H3q0 11 9 11m12-11h5q0 11-9 11M16 18v8M10 28h12" fill="none" stroke="#bb6014" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M8 4h16v7q0 10-8 10T8 11Z" fill="#ffbc19" stroke="#c5670d" stroke-width="2"/>
+      <path d="m16 6 1.7 3.3 3.6.6-2.6 2.6.6 3.7-3.3-1.7-3.3 1.7.6-3.7-2.6-2.6 3.6-.6Z" fill="#fffbd5"/>
+    </symbol>
+    <symbol id="i-coin" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="#ffa313" stroke="#cc6416" stroke-width="2"/>
+      <circle cx="15" cy="15" r="11.7" fill="#ffc427" stroke="#fff4a0" stroke-width="2.4"/>
+      <path d="m15 6.4 2.6 5.3 5.8.8-4.2 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.2-4.1 5.8-.8Z" fill="#fff09b" stroke="#ec8b05" stroke-linejoin="round" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-sound" viewBox="0 0 28 28">
+      <path d="M4 10h4l7-6v20l-7-6H4Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="2.7"/>
+      <path d="M19 10q4 4 0 8m3-12q8 8 0 16" class="waves" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"/>
+      <path d="m19 11 6 6m0-6-6 6" class="silent" fill="none" stroke="#e35829" stroke-linecap="round" stroke-width="3"/>
+    </symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24">
+      <path d="M12 22C5 16 4 12 4 9a8 8 0 1 1 16 0c0 3-1 7-8 13Z" fill="currentColor"/><circle cx="12" cy="9" r="3" fill="#007d99"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 4q0-2 2-1l14 8q2 1 0 2L7 21q-2 1-2-1Z" fill="currentColor"/></symbol>
+    <symbol id="i-more" viewBox="0 0 32 28"><path d="m4 5 8 9-8 9m12-18 8 9-8 9" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-board" viewBox="0 0 36 32">
+      <g transform="rotate(-27 18 16)">
+        <circle cx="9" cy="23" r="3.5" fill="#17546e"/><circle cx="27" cy="23" r="3.5" fill="#17546e"/>
+        <rect x="1" y="9" width="34" height="12" rx="6" fill="#fa8843" stroke="#a13f1a" stroke-width="2"/>
+        <path d="M6 11h24a4 4 0 0 1 0 8H6a4 4 0 0 1 0-8Z" fill="#ffbc32"/>
+        <path d="m11 10 4 10m5-10 4 10" stroke="#fffae2" stroke-width="3.5"/>
+      </g>
+    </symbol>
+    <symbol id="i-help" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="13.3" fill="#30bbcc" stroke="#0b7797" stroke-width="2.2"/>
+      <path d="M11.5 12a4.5 4.5 0 1 1 7.8 3q-3.3 2-3.3 4M16 23v.1" fill="none" stroke="white" stroke-width="3.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 32 32">
+      <path d="M13 3h6l1 4 3 1 4-1 3 5-3 3v3l3 3-3 5-4-1-3 1-1 4h-6l-1-4-3-1-4 1-3-5 3-3v-3l-3-3 3-5 4 1 3-1Z" fill="#549ce5" stroke="#276baf" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="16" cy="16" r="5.4" fill="#fff" stroke="#2563a5" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="4" y="3" width="6" height="18" rx="2.2" fill="currentColor"/><rect x="14" y="3" width="6" height="18" rx="2.2" fill="currentColor"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
 <main id="app">
-  <canvas id="world" aria-label="LuLu 的三跑道城市冒险"></canvas>
-  <div class="vignette"></div>
+  <canvas id="world" aria-label="噜噜的海岸电车之旅"></canvas>
 
   <section id="home" class="screen">
+    <h1 class="sr">噜噜跑跑</h1>
     <header class="home-top">
-      <span class="brand"><span class="brand-dot"></span> LULU STUDIO</span>
-      <button class="icon-button sound-button" aria-label="关闭声音" title="声音">♪</button>
+      <div class="counter" aria-label="最高分"><svg><use href="#i-best"/></svg><strong id="home-best">0</strong></div>
+      <div class="counter" aria-label="金币"><svg><use href="#i-coin"/></svg><strong id="home-bank">0</strong></div>
+      <button class="circle sound-button" id="home-sound" aria-label="关闭声音"><svg><use href="#i-sound"/></svg></button>
     </header>
-    <div class="hero-title">
-      <div class="eyebrow">一场说跑就跑的小冒险</div>
-      <h1><span>LuLu</span> 跑跑<span class="title-star">✦</span></h1>
-      <p>把烦恼甩在身后，把快乐装进口袋。</p>
-      <div class="records">
-        <div><span class="record-icon">♛</span><span>最高分<strong id="home-best">0</strong></span></div>
-        <div><span class="coin-icon">L</span><span>小金库<strong id="home-bank">0</strong></span></div>
-      </div>
-    </div>
-    <div class="location-label"><span></span> 阳光小镇 <b>01</b></div>
+    <button id="route-open" aria-label="选择出发站"><svg><use href="#i-pin"/></svg><span id="home-stop">橘子海岸</span><svg><use href="#i-arrow"/></svg></button>
     <div class="home-bottom">
-      <div class="start-card">
-        <div class="card-heading"><span>今天也要开心向前</span><span class="offline">● 离线畅玩</span></div>
-        <button id="start" class="primary" disabled><span id="start-text">LuLu 正在热身…</span><span class="button-arrow">↗</span></button>
-        <div class="swipe-guide"><span>↔ 左右换道</span><i></i><span>↑ 上滑跳跃</span><i></i><span>↓ 下滑滑行</span></div>
-      </div>
-      <div class="home-links"><button id="help-open">怎么玩 <span>?</span></button><span>跑起来，好事就会发生</span><button id="controls-toggle">辅助按键：关</button></div>
+      <button id="start" class="primary" disabled><span id="start-text">正在热身…</span><svg><use href="#i-more"/></svg></button>
+      <nav class="home-links" aria-label="菜单">
+        <button id="board-open"><svg><use href="#i-board"/></svg>滑板屋</button>
+        <button id="help-open"><svg><use href="#i-help"/></svg>玩法</button>
+        <button id="settings-open"><svg><use href="#i-settings"/></svg>设置</button>
+      </nav>
     </div>
   </section>
 
   <section id="hud" class="screen" hidden>
     <header class="hud-top">
-      <div class="distance-card"><span>向前跑了</span><strong><span id="distance">0</span><small> m</small></strong><span id="speed-label">轻快起跑</span></div>
-      <div class="hud-right"><div class="coin-pill"><span class="coin-icon">L</span><strong id="coins">0</strong></div><button id="pause" class="icon-button" aria-label="暂停">Ⅱ</button></div>
+      <button id="pause" class="circle" aria-label="暂停"><svg><use href="#i-pause"/></svg></button>
+      <div class="meters"><div><strong id="distance">0</strong><small> m</small></div><span id="score">0 分</span></div>
+      <div class="counter"><svg><use href="#i-coin"/></svg><strong id="coins">0</strong></div>
     </header>
-    <div class="mission"><div><span id="mission-text">小目标 · 收集 20 枚金币</span><span id="mission-progress">0 / 20</span></div><div class="progress-track"><div id="mission-fill"></div></div></div>
-    <div id="powers"><span id="shield-status" hidden>◇ 护盾 <b></b></span><span id="magnet-status" hidden>U 磁铁 <b></b></span></div>
+    <div id="powers">
+      <span id="shield-status" hidden>护盾 <b></b></span>
+      <span id="magnet-status" hidden>磁铁 <b></b></span>
+    </div>
+    <div id="combo" hidden><strong id="combo-multi">×1</strong><span id="combo-count"></span><div class="track"><i id="combo-fill"></i></div></div>
     <div id="toast" role="status" aria-live="polite"></div>
-    <div id="run-hint">左右换道 · 上滑跳跃 · 下滑滑行</div>
-    <div id="touch-controls" hidden><button data-action="left" aria-label="左移">←</button><button data-action="jump" aria-label="跳跃">↑</button><button data-action="slide" aria-label="滑行">↓</button><button data-action="right" aria-label="右移">→</button></div>
+    <div class="hud-bottom">
+      <div id="run-hint" hidden></div>
+      <div id="touch-controls" hidden>
+        <button data-action="left" aria-label="左移">←</button><button data-action="jump" aria-label="跳跃">↑</button>
+        <button data-action="slide" aria-label="滑行">↓</button><button data-action="right" aria-label="右移">→</button>
+      </div>
+      <div class="journey">
+        <div class="way"><div><span id="stop-name">橘子海岸</span><span id="mission-text"></span></div><div class="track"><i id="mission-fill"></i></div></div>
+        <button id="board-action" aria-label="使用滑板"><svg><use href="#i-board"/></svg><strong id="board-time">滑板</strong></button>
+      </div>
+    </div>
   </section>
 
-  <section id="pause-screen" class="modal-layer" hidden>
+  <section id="pause-screen" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
     <div class="modal">
-      <span class="modal-kicker">TAKE A BREATH</span><h2>歇一小会儿</h2><p>快乐不用赶路，LuLu 在这里等你。</p>
-      <button id="resume" class="primary">继续冒险 <span>→</span></button>
-      <button id="pause-sound" class="secondary sound-button">声音：开</button>
-      <button id="quit" class="text-button">结束本局并回到小镇</button>
+      <canvas id="pause-pet" class="pet" width="172" height="172"></canvas>
+      <h2 id="pause-title">歇一会儿</h2>
+      <p id="pause-stats"></p>
+      <button id="resume" class="primary"><svg><use href="#i-play"/></svg>继续跑</button>
+      <div class="two-buttons">
+        <button id="pause-sound" class="soft sound-button">声音开</button>
+        <button id="pause-settings" class="soft">设置</button>
+      </div>
+      <button id="quit" class="text-button">结算并回到首页</button>
     </div>
   </section>
 
-  <section id="result-screen" class="modal-layer" hidden>
-    <div class="modal result-modal">
-      <span id="result-kicker" class="modal-kicker">NICE RUN!</span><h2 id="result-title">这一程，真开心</h2><p id="crash-tip"></p>
-      <div class="result-score"><strong id="result-score">0</strong><span>本次得分</span></div>
-      <div class="result-stats"><div><strong id="result-distance">0 m</strong><span>跑过的路</span></div><div><strong id="result-coins">0</strong><span>收获金币</span></div><div><strong id="result-best">0</strong><span>最高得分</span></div></div>
-      <button id="retry" class="primary">再跑一次 <span>↗</span></button><button id="back-home" class="text-button">回到阳光小镇</button>
+  <section id="result-screen" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+    <div class="modal result">
+      <canvas id="result-pet" class="pet" width="172" height="172"></canvas>
+      <h2 id="result-title">本局得分</h2>
+      <strong id="result-score">0</strong>
+      <p class="best-line"><svg><use href="#i-best"/></svg>最高分 <b id="result-best">0</b></p>
+      <div class="result-stats">
+        <div><strong id="result-distance">0 m</strong><span>距离</span></div>
+        <div><strong id="result-coins">0</strong><span>金币</span></div>
+        <div><strong id="result-chain">0</strong><span>最长连收</span></div>
+      </div>
+      <p id="crash-tip"></p>
+      <button id="retry" class="primary">再跑一次<svg><use href="#i-more"/></svg></button>
+      <button id="back-home" class="text-button">回到首页</button>
     </div>
   </section>
 
-  <section id="help-screen" class="modal-layer" hidden>
-    <div class="modal help-modal"><span class="modal-kicker">LET'S PLAY</span><h2>指尖一滑，快乐出发</h2>
-      <div class="help-row"><b>↔</b><div><strong>左右滑动 · 切换跑道</strong><p>大木箱要绕开，留意前方空着的路。</p></div></div>
-      <div class="help-row"><b>↑</b><div><strong>向上滑动 · 轻松跳跃</strong><p>跳过橙白路栏，也可以换道避开。</p></div></div>
-      <div class="help-row"><b>↓</b><div><strong>向下滑动 · 低姿滑行</strong><p>从薄荷绿横杆下面钻过去。</p></div></div>
-      <div class="power-guide"><span>◇ 护盾抵挡一次碰撞</span><span>U 磁铁吸取三道金币</span></div>
-      <p class="help-note">道具持续 9 秒。每跑 1 米得 1 分，每枚金币加 10 分。可以开启辅助按键，也支持方向键 / WASD。</p>
-      <button id="help-close" class="primary">知道啦，出发！ <span>→</span></button>
+  <section id="help-screen" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+    <div class="modal">
+      <h2 id="help-title">怎么玩</h2>
+      <div class="help-row"><b>↔</b><div><strong>左右滑动换道</strong><p>绕开木箱和红色电车，跟着绿坡上车顶。</p></div></div>
+      <div class="help-row"><b>↑</b><div><strong>上滑跳起来</strong><p>越过橙白路栏，沿金色弧线收金币。</p></div></div>
+      <div class="help-row"><b>↓</b><div><strong>下滑钻过去</strong><p>从蓝色横杆下通过。空中下滑能快速落地。</p></div></div>
+      <div class="help-row"><b><svg><use href="#i-board"/></svg></b><div><strong>双击屏幕或点滑板</strong><p>10 秒内挡一次碰撞，之后充能 22 秒。</p></div></div>
+      <div class="note">护盾能挡一次碰撞，磁铁能吸三道金币，各持续 9 秒。每米 1 分，每枚金币 10 分，连续收满 10 枚、20 枚后，后续金币分别得 2 倍、3 倍分。</div>
+      <button id="help-close" class="primary">知道了</button>
+    </div>
+  </section>
+
+  <section id="settings-screen" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="modal">
+      <button id="settings-close" class="close" aria-label="关闭设置"><svg><use href="#i-close"/></svg></button>
+      <h2 id="settings-title">设置</h2>
+      <button id="sound-toggle" class="setting sound-button"><span>游戏声音</span><i></i></button>
+      <button id="music-toggle" class="setting"><span>背景音乐</span><i></i></button>
+      <button id="controls-toggle" class="setting"><span>屏幕方向键</span><i></i></button>
+      <p id="save-info">成绩和装扮保存在本机</p>
+    </div>
+  </section>
+
+  <section id="board-screen" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="board-title" hidden>
+    <div class="modal">
+      <button id="board-close" class="close" aria-label="关闭滑板屋"><svg><use href="#i-close"/></svg></button>
+      <h2 id="board-title">滑板屋</h2>
+      <p class="best-line"><svg><use href="#i-coin"/></svg>我的金币 <b id="shop-bank">0</b></p>
+      <div class="choices" id="board-list">
+        <button id="deck-0"><canvas width="144" height="92"></canvas><span></span><b></b></button>
+        <button id="deck-1"><canvas width="144" height="92"></canvas><span></span><b></b></button>
+        <button id="deck-2"><canvas width="144" height="92"></canvas><span></span><b></b></button>
+      </div>
+      <p id="shop-tip" role="status">双击使用，10 秒内可挡一次碰撞</p>
+    </div>
+  </section>
+
+  <section id="route-screen" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="route-title" hidden>
+    <div class="modal">
+      <button id="route-close" class="close" aria-label="关闭出发站"><svg><use href="#i-close"/></svg></button>
+      <h2 id="route-title">选择出发站</h2>
+      <p id="route-note">每跑 450 米，抵达下一站</p>
+      <div class="choices" id="route-list">
+        <button id="stop-0"><canvas width="144" height="92"></canvas><span></span><b></b></button>
+        <button id="stop-1"><canvas width="144" height="92"></canvas><span></span><b></b></button>
+        <button id="stop-2"><canvas width="144" height="92"></canvas><span></span><b></b></button>
+      </div>
+      <p id="travel-stats"></p>
     </div>
   </section>
   <div id="countdown" hidden aria-live="assertive">3</div>
-  <div id="load-error" class="load-error" hidden>角色加载失败，请重新打开游戏。<button id="reload">重新加载</button></div>
+  <div id="notice" role="status" hidden></div>
+  <div id="load-error" class="modal-layer" hidden>
+    <div class="modal"><h2>加载中断</h2><p>本地画面未能载入，请重新加载。</p><button class="primary" id="reload">重新加载</button></div>
+  </div>
 </main>
 </body>
 </html>
