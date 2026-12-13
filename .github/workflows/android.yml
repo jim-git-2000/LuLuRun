@@ -77,3 +77,56 @@ jobs:
           path: app/build/reports/emulator/
           if-no-files-found: ignore
           retention-days: 7
+      - name: Assemble and sign release candidate
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release-apk]')
+        env:
+          KEYSTORE_BASE64: ${{ secrets.LULU_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.LULU_STORE_PASSWORD }}
+          INITIALIZE: ${{ contains(github.event.head_commit.message, '[first-key]') }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          if [[ "$INITIALIZE" == true ]]; then
+            [[ -z "$KEYSTORE_BASE64" && -z "$STORE_PASSWORD" ]]
+            [[ -z "$(git ls-remote --tags origin 'refs/tags/v*')" ]]
+            STORE_PASSWORD=$(openssl rand -hex 32)
+            echo "::add-mask::$STORE_PASSWORD"
+            export STORE_PASSWORD
+            keytool -genkeypair -alias lulurun -keyalg RSA -keysize 4096 -validity 15000 \
+              -storetype PKCS12 -keystore "$work/release.p12" -storepass:env STORE_PASSWORD \
+              -dname "CN=LuLuRun, O=LuLuRun"
+            printf '%s' "$STORE_PASSWORD" > "$work/password"
+            tar -C "$work" -cf - release.p12 password | openssl cms -encrypt -binary -aes256 \
+              -outform DER -out "$RUNNER_TEMP/backup.cms" .github/recovery.crt
+          else
+            : "${KEYSTORE_BASE64:?Restore the original signing key}" "${STORE_PASSWORD:?Missing password}"
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$work/release.p12"
+          fi
+          unset KEYSTORE_BASE64
+          env -u STORE_PASSWORD gradle --no-daemon :app:lintRelease :app:assembleRelease
+          apk=app/build/outputs/apk/release/app-release.apk
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$signer" sign --ks "$work/release.p12" --ks-key-alias lulurun --ks-pass env:STORE_PASSWORD \
+            --out "$apk" app/build/outputs/apk/release/app-release-unsigned.apk
+          "$signer" verify --verbose --print-certs "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" > "$work/badging"
+          if grep -q '^application-debuggable' "$work/badging"; then exit 1; fi
+          python3 scripts/check_apk.py "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save encrypted initial signing backup
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[first-key]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: Encrypted-backup
+          path: ${{ runner.temp }}/backup.cms
+          retention-days: 1
+          if-no-files-found: error
+      - name: Upload verified release candidate
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release-apk]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: LuLuRun-Android-release
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 7

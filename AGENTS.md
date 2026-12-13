@@ -65,3 +65,5 @@
 - 临时截图、日志、浏览器配置使用 `/tmp/lulur-run-*` 前缀，不提交。构建输出放在 Gradle 默认 `build/`，均由 `.gitignore` 排除。
 - Android 使用 Java 与系统 WebView，不添加第三方运行时依赖；Gradle 版本由 CI 固定，SDK 和依赖仅在 CI 还原。
 - 不自动提交、推送、部署或发布；CI 提供可安装的 debug APK，真机验收后再决定正式签名发布。
+- 正式签名由 Android 工作流处理。首次签名用的备份加密公钥证书存放在 `.github/recovery.crt`。签名私钥、恢复私钥和密码不得进入仓库或发布附件。
+- 仅在用户明确授权发布后，使用带有已验收构建编号和 APK SHA-256 的附注版本标签触发 `.github/workflows/release.yml`。发布说明放在 `docs/RELEASE-版本号.md`。新版本必须沿用首次签名。

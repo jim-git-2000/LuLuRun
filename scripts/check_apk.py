@@ -1,4 +1,4 @@
-"""Compare a CI debug APK with this checkout without installing or rebuilding it."""
+"""Compare a CI APK with this checkout without installing or rebuilding it."""
 import argparse
 import hashlib
 import json
