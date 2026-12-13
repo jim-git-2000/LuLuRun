@@ -32,7 +32,7 @@ emulator_pid=$!
 cleanup() {
     if adb -s "$serial" get-state >/dev/null 2>&1; then
         adb -s "$serial" logcat -d -b crash > "$reports/crash.log" || true
-        adb -s "$serial" logcat -d -s chromium WindowOnBackDispatcher InputDispatcher ActivityTaskManager \
+        adb -s "$serial" logcat -d -s LuLuRunTest chromium WindowOnBackDispatcher InputDispatcher ActivityTaskManager \
             > "$reports/navigation.log" || true
         for shot in home characters lumei running paused result failure; do
             if adb -s "$serial" shell run-as com.lulu.run ls "files/$shot.png" >/dev/null 2>&1; then

@@ -60,8 +60,10 @@ public final class RunSmokeTest extends Instrumentation {
     }
 
     private void tap(String id) throws Exception {
-        JSONArray point = new JSONArray(read("(()=>{const b=el('" + id + "').getBoundingClientRect();" +
-            "return [(b.x+b.width/2)/innerWidth,(b.y+b.height/2)/innerHeight]})()"));
+        JSONArray point = new JSONArray(read("(()=>{const button=el('" + id + "'),b=button.getBoundingClientRect();" +
+            "const x=b.x+b.width/2,y=b.y+b.height/2;" +
+            "return [x/innerWidth,y/innerHeight,!button.disabled && button.contains(document.elementFromPoint(x,y))]})()"));
+        if (!point.getBoolean(2)) throw new AssertionError("Unreachable button: " + id);
         int[] position = new int[4];
         runOnMainSync(() -> {
             browser.getLocationOnScreen(position);
@@ -70,17 +72,29 @@ public final class RunSmokeTest extends Instrumentation {
         });
         float x = position[0] + (float) point.getDouble(0) * position[2];
         float y = position[1] + (float) point.getDouble(1) * position[3];
+        Log.i("LuLuRunTest", "Tap " + id + " at " + x + ", " + y);
+        // A system gesture monitor (e.g. Taskbar) can share the touch stream with
+        // the game. Inject on the display instead of targeting just the app UID.
         long down = SystemClock.uptimeMillis();
         for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
             MotionEvent event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0);
             event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
-            try { sendPointerSync(event); }
-            finally { event.recycle(); }
+            try {
+                if (!getUiAutomation().injectInputEvent(event, true)) {
+                    throw new AssertionError("Android rejected touch for " + id);
+                }
+            } finally { event.recycle(); }
             SystemClock.sleep(55);
         }
     }
 
     private void capture(String name) throws Exception {
+        // Reading the DOM may complete before WebView has painted the new page.
+        CountDownLatch painted = new CountDownLatch(1);
+        runOnMainSync(() -> browser.postVisualStateCallback(0, new WebView.VisualStateCallback() {
+            @Override public void onComplete(long requestId) { painted.countDown(); }
+        }));
+        if (!painted.await(10, TimeUnit.SECONDS)) throw new AssertionError("No frame for " + name);
         SystemClock.sleep(300);
         Bitmap screen = getUiAutomation().takeScreenshot();
         if (screen == null || screen.getWidth() >= screen.getHeight()) {
