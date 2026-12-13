@@ -1,5 +1,6 @@
 package com.lulu.run;
 
+import android.accessibilityservice.AccessibilityService;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Context;
@@ -9,7 +10,6 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.InputDevice;
-import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -91,6 +91,12 @@ public final class RunSmokeTest extends Instrumentation {
         } finally { screen.recycle(); }
     }
 
+    private void systemBack() {
+        if (!getUiAutomation().performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)) {
+            throw new AssertionError("Could not issue Android Back");
+        }
+    }
+
     private void selectCharacter(String entry, String id) throws Exception {
         tap(entry);
         expect("!el('character-screen').hidden", 5);
@@ -118,7 +124,7 @@ public final class RunSmokeTest extends Instrumentation {
             SystemClock.sleep(300);
             tap("sound-toggle");
             expect("JSON.parse(localStorage.getItem('lulu.run.v1'))?.sound===false", 5);
-            sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+            systemBack();
             expect("el('settings-screen').hidden", 5);
             selectCharacter("character-open", "lumei");
             capture("lumei");
@@ -127,7 +133,7 @@ public final class RunSmokeTest extends Instrumentation {
             tap("board-action");
             expect("el('board-action').dataset.state==='active'", 4);
             capture("running");
-            sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+            systemBack();
             expect("!el('pause-screen').hidden", 5);
             String paused = read("el('distance').textContent");
             expect("el('pause-pet').getAttribute('aria-label')==='噜妹'", 5);

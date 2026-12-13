@@ -32,6 +32,8 @@ emulator_pid=$!
 cleanup() {
     if adb -s "$serial" get-state >/dev/null 2>&1; then
         adb -s "$serial" logcat -d -b crash > "$reports/crash.log" || true
+        adb -s "$serial" logcat -d -s chromium WindowOnBackDispatcher InputDispatcher ActivityTaskManager \
+            > "$reports/navigation.log" || true
         for shot in home characters lumei running paused result failure; do
             if adb -s "$serial" shell run-as com.lulu.run ls "files/$shot.png" >/dev/null 2>&1; then
                 adb -s "$serial" exec-out run-as com.lulu.run cat "files/$shot.png" > "$reports/$shot.png"
@@ -56,6 +58,8 @@ done
 [[ "$(adb -s "$serial" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
 adb -s "$serial" shell input keyevent KEYCODE_WAKEUP
 adb -s "$serial" shell wm dismiss-keyguard
+# A new emulator shows Android's first-use full-screen tutorial above the game.
+adb -s "$serial" shell settings put secure immersive_mode_confirmations confirmed
 adb -s "$serial" shell cmd connectivity airplane-mode enable
 adb -s "$serial" shell svc wifi disable
 [[ "$(adb -s "$serial" shell settings get global airplane_mode_on | tr -d '\r')" == 1 ]]
