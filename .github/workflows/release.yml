@@ -2,34 +2,66 @@ name: Publish verified APK
 on:
   push:
     tags: ['v*.*.*']
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
 permissions:
   actions: read
   contents: write
 jobs:
   publish:
+    if: github.ref_type == 'tag' || startsWith(github.event.head_commit.message, '重试发布 v')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - name: Publish the exact build approved in the annotated tag
+      - name: Read approved build from the remote annotated tag
+        id: approved
         env:
-          GH_TOKEN: ${{ github.token }}
+          MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           set -euo pipefail
-          version=$(sed -n "s/^ *versionName '\([^']*\)'.*/\1/p" app/build.gradle)
-          [[ "$GITHUB_REF_NAME" == "v$version" ]]
-          read -r run digest extra <<< "$(git tag --format='%(contents:subject)' -l "$GITHUB_REF_NAME")"
+          tag=$GITHUB_REF_NAME
+          if [[ "$GITHUB_REF_TYPE" == branch ]]; then tag=${MESSAGE#重试发布 }; fi
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git fetch --no-tags origin "refs/tags/$tag:refs/approved/$tag"
+          ref="refs/approved/$tag"
+          [[ "$(git cat-file -t "$ref")" == tag ]]
+          read -r run digest extra <<< "$(git for-each-ref --format='%(contents:subject)' "$ref")"
           [[ "$run" =~ ^[0-9]+$ && "$digest" =~ ^[a-f0-9]{64}$ && -z "$extra" ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" |
-            jq -e --arg sha "$GITHUB_SHA" '.head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success" and .path == ".github/workflows/android.yml"'
-          gh run download "$run" --name LuLuRun-Android-release --dir "$RUNNER_TEMP/download"
-          apk="LuLuRun-$GITHUB_REF_NAME.apk"
+          git checkout --detach "$ref^{commit}"
+          grep -Fq "versionName '${tag#v}'" app/build.gradle
+          printf 'tag=%s\nrun=%s\ndigest=%s\n' "$tag" "$run" "$digest" >> "$GITHUB_OUTPUT"
+      - name: Check build provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.approved.outputs.run }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" |
+            jq -e --arg sha "$(git rev-parse HEAD)" '.head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success" and .path == ".github/workflows/android.yml"'
+      - uses: actions/download-artifact@v4
+        with:
+          name: LuLuRun-Android-release
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.approved.outputs.run }}
+          path: ${{ runner.temp }}/download
+      - name: Verify signed APK and release notes
+        env:
+          TAG: ${{ steps.approved.outputs.tag }}
+          DIGEST: ${{ steps.approved.outputs.digest }}
+        run: |
+          apk="LuLuRun-$TAG.apk"
           cp "$RUNNER_TEMP/download/app-release.apk" "$apk"
-          echo "$digest  $apk" > SHA256SUMS.txt
+          echo "$DIGEST  $apk" > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
           python3 scripts/check_apk.py "$apk"
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "噜噜跑跑 · 橘子海岸 $GITHUB_REF_NAME" \
-            --notes-file "docs/RELEASE-$version.md" "$apk" SHA256SUMS.txt
+          test -s "docs/RELEASE-${TAG#v}.md"
+      - name: Create GitHub Release with verified attachments
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.approved.outputs.tag }}
+        run: |
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --title "噜噜跑跑 · 橘子海岸 $TAG" \
+            --notes-file "docs/RELEASE-${TAG#v}.md" "LuLuRun-$TAG.apk" SHA256SUMS.txt 2>&1 |
+            tee "$RUNNER_TEMP/publish.log" || { echo "::error::$(tail -1 "$RUNNER_TEMP/publish.log")"; exit 1; }
