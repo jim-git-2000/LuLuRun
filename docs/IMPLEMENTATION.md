@@ -20,20 +20,20 @@
 
 触控在移动或抬指时识别滑动，每次手势最多执行一个方向。短距离双击或滑板按钮开启保护。切换页面、暂停或取消触控时丢弃旧手势。失焦、页面隐藏或宿主暂停都会中断跑动和恢复倒数，回来后必须主动继续。菜单内返回先关闭当前菜单。
 
-沿用 `lulu.run.v1` 存储键。旧记录的最高分、局数、累计里程、金币与设置保留，补齐解锁滑板、出发站和个人纪录。碰撞和主动结束都只结算一次，`pagehide` 只暂停。系统在结算前结束进程会丢失本局进度，清除应用数据或卸载会清除记录。存储写入失败时会提示，当前页面可继续游戏。
+沿用 `lulu.run.v1` 存储键。`character` 保存 `lulu` 或 `lumei`，旧存档或无效选项回到噜噜。首页、暂停和结算界面共用选角菜单。切换只更新当前形象、封面和头像，保留已有的跑局、成绩、滑板和车站记录。碰撞和主动结束都只结算一次，`pagehide` 只暂停。系统在结算前结束进程会丢失本局进度，清除应用数据或卸载会清除记录。存储写入失败时会提示，当前页面可继续游戏。
 
 ## 美术与缓存
 
-- [art 清单](../app/src/main/assets/game/art/manifest.json) 登记封面、标题、三张沿途远景、钟楼、店铺、橘树和车头。图标原图另放在 Android 资源目录。[美术说明](../app/src/main/assets/game/art/SOURCE.md) 记录 LuLuCamera 参考与生成提示词。
-- [runner 清单](../app/src/main/assets/game/runner/manifest.json) 决定背面动作的文件顺序、原图尺寸、脚底锚点、步幅和阶段。跑动按经过的距离选帧，跳跃与滑行按剩余动作时间选帧。饰品跟随姿势与头顶高度。
-- [pet 清单](../app/src/main/assets/game/pet/manifest.json) 提供暂停和结算的正面待机头像。
+- [art 清单](../app/src/main/assets/game/art/manifest.json) 登记两张封面、两张选角图、标题、三张沿途远景、钟楼、店铺、橘树和车头。图标原图另放在 Android 资源目录。[美术说明](../app/src/main/assets/game/art/SOURCE.md) 记录 LuLuCamera 参考与生成提示词。
+- [runner 清单](../app/src/main/assets/game/runner/manifest.json) 按角色决定背面动作的文件顺序、原图尺寸、脚底锚点、等比缩放、步幅和阶段。跑动按经过的距离选帧，噜妹用 `mirrorOf` 复用对侧步态。跳跃与滑行按剩余动作时间选帧。
+- [pet 清单](../app/src/main/assets/game/pet/manifest.json) 提供噜噜的正面待机头像。噜妹的暂停和结算头像从对应的透明形象图取景。
 
-清单和单张图片分别设有 15 秒超时。最多同时解码两张图，核对原尺寸后建立缓存。16 张跑酷帧缓存边长 384 像素，12 张头像帧边长 256 像素，沿线美术按清单等比缩放。37 张绘制缓存按每像素 4 字节约占 29.9 MiB。主画布、图片解码和 GPU 纹理的实际开销需在手机上另测。
+清单和单张图片分别设有 15 秒超时。最多同时解码两张图，优先载入选中角色的封面，核对原尺寸后建立缓存。28 张跑酷帧缓存边长 320 像素，12 张头像帧边长 192 像素，另 12 张美术按清单等比缩放。52 张绘制缓存按每像素 4 字节约占 36.1 MiB。主画布、图片解码和 GPU 纹理的实际开销需在手机上另测。
 
 ## 修改后检查
 
 1. 执行 `npm run check` 和 `npm test`。替换图片时同步记录清单、来源和提示词。
 2. 用 `python3 standalone/export_html.py` 重新生成单文件，分别执行 `python3 scripts/check_browser.py` 和 `python3 scripts/check_browser.py --standalone`。截图与日志会保存在 `/tmp/lulur-run-browser-*`。
 3. 在[构建流程](../.github/workflows/android.yml)通过后下载该提交的 debug APK。运行 `python3 scripts/check_apk.py /path/to/app-debug.apk` 检查 ZIP、编译清单特征、签名块结构和游戏资源是否逐字节相同。签名块结构检查不能证明签名者身份。
-4. CI 单独构建[Android 测试包](../app/src/androidTest/java/com/lulu/run/RunSmokeTest.java)，再次核对 APK 摘要，在[临时 Android 15 模拟器](../scripts/check_emulator.sh)开启飞行模式，检查启动、选择静音、触摸开跑、滑板、系统返回暂停、倒计时、结算存档和重试。`Android-emulator` 附件包含测试截图和结果，测试代码不打进游戏。
+4. CI 单独构建[Android 测试包](../app/src/androidTest/java/com/lulu/run/RunSmokeTest.java)，再次核对 APK 摘要，在[临时 Android 15 模拟器](../scripts/check_emulator.sh)开启飞行模式，检查启动、选角与换人、静音、触摸开跑、滑板、系统返回暂停、倒计时、结算存档和重试。`Android-emulator` 附件包含测试截图和结果，测试代码不打进游戏。
 5. 按[真机验收](ANDROID_ACCEPTANCE.md)在 Android 上检查安装、输入、后台恢复和连续运行。

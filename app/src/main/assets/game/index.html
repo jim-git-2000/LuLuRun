@@ -70,7 +70,8 @@
     <div class="home-bottom">
       <button id="start" class="primary" disabled><span id="start-text">正在热身…</span><svg><use href="#i-more"/></svg></button>
       <nav class="home-links" aria-label="菜单">
-        <button id="board-open"><svg><use href="#i-board"/></svg>滑板屋</button>
+        <button id="character-open" disabled><canvas id="current-face" width="84" height="84" aria-hidden="true"></canvas>换角色</button>
+        <button id="board-open" aria-label="滑板屋"><svg><use href="#i-board"/></svg>滑板</button>
         <button id="help-open"><svg><use href="#i-help"/></svg>玩法</button>
         <button id="settings-open"><svg><use href="#i-settings"/></svg>设置</button>
       </nav>
@@ -109,6 +110,7 @@
       <p id="pause-stats"></p>
       <button id="resume" class="primary"><svg><use href="#i-play"/></svg>继续跑</button>
       <div class="two-buttons">
+        <button id="pause-character" class="soft">换角色</button>
         <button id="pause-sound" class="soft sound-button">声音开</button>
         <button id="pause-settings" class="soft">设置</button>
       </div>
@@ -129,7 +131,10 @@
       </div>
       <p id="crash-tip"></p>
       <button id="retry" class="primary">再跑一次<svg><use href="#i-more"/></svg></button>
-      <button id="back-home" class="text-button">回到首页</button>
+      <div class="result-links">
+        <button id="result-character" class="text-button">换角色</button>
+        <button id="back-home" class="text-button">回到首页</button>
+      </div>
     </div>
   </section>
 
@@ -153,6 +158,22 @@
       <button id="music-toggle" class="setting"><span>背景音乐</span><i></i></button>
       <button id="controls-toggle" class="setting"><span>屏幕方向键</span><i></i></button>
       <p id="save-info">成绩和装扮保存在本机</p>
+    </div>
+  </section>
+
+  <section id="character-screen" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="character-title" hidden>
+    <div class="modal">
+      <button id="character-close" class="close" aria-label="关闭角色选择"><svg><use href="#i-close"/></svg></button>
+      <h2 id="character-title">选择角色</h2>
+      <div class="character-list">
+        <button id="select-lulu" aria-pressed="true">
+          <canvas width="246" height="332" aria-hidden="true"></canvas><strong>噜噜</strong><span>使用中</span>
+        </button>
+        <button id="select-lumei" aria-pressed="false">
+          <canvas width="246" height="332" aria-hidden="true"></canvas><strong>噜妹</strong><span>选择</span>
+        </button>
+      </div>
+      <p id="character-tip">两位角色共用金币、滑板和旅程记录</p>
     </div>
   </section>
 

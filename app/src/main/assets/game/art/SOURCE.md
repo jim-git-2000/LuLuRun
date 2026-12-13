@@ -2,7 +2,7 @@
 
 2026-12-13 用内置 `image_gen` 生成。清单的 `cacheEdge` 是运行时绘制缓存的最长边。原始生成文件逐张保存，游戏不访问外部地址。
 
-参考用户工作区中 `LuLuCamera/assets/characters/` 的八张 Snipaste 截图和两张角色形象图。主角为戴橘子、挎小鸟包的噜噜，戴荷叶帽的噜妹出现在车窗。背面动作沿用[游戏已有的独立序列帧](../runner/SOURCE.md)，依据 `Snipaste_2026-12-12_23-13-02.png` 的背影补充橘叶和小尾巴。参考图没有打包，也没有修改来源项目。
+参考用户工作区中 `LuLuCamera/assets/characters/` 的八张 Snipaste 截图和两张角色形象图。选角用的 `lulu.png` 和 `lumei.png` 分别复制自 `lulu_a.png`、`lulu_b.png`，未编辑原图。两张封面中，选中的角色在前方跑，另一位在电车里挥手。参考截图没有打包，来源项目未改动。[背面动作](../runner/SOURCE.md) 参考了 `Snipaste_2026-12-12_23-13-02.png`。
 
 ## 生成提示词
 
@@ -14,6 +14,15 @@ LuLuCamera 的 lulu_a.png、lulu_b.png 和 Snipaste_2026-12-12_23-12-18.png
 Use case: stylized-concept. Create finished, beautifully art-directed full-bleed portrait key art for an original Chinese mobile running game. Vertical 1:2 phone wallpaper aspect ratio, no typography, no lettering, no logo, no UI.
 Input images 1 and 2 are character identity references. Image 3 is their scale and charm reference. Preserve their unique faces, tangerine headpieces, golden plush texture, and proportions. The central lead (image 1) is a tiny round golden yellow plush mascot with very short limbs, big soft orange muzzle without nostrils, dark glossy oval eyes in small white crescent sclera, two little ears, very small orange fruit with two green leaves on its head, cinnamon shorts, pistachio green strap and tiny fluffy white chick bag at the right hip. Show him in a dynamic exuberant running stride TOWARD the camera, laughing with open smiling mouth, one foot up, arms out for balance and the little bag bouncing. He looks directly at us. Use a single large, central, instantly readable silhouette. The character in image 2 is his little sister wearing a pink ruffled bonnet, shown much smaller, leaning and waving cheerfully from the open side window of a mint and cream vintage seaside tram on the left behind him.
 Composition critical: leave the top 30 percent of the image an expansive simple bright cyan-blue gradient summer sky with airy white puffs near the outer corners, reserved for a future game logo. Hero is centered horizontally, entirety of his silhouette from 32 percent to 73 percent of canvas height, positioned against a clear midtone surroundings. Give him a believable cast shadow and a few small puffs of dust, lifting into the air with generous weight. The lower quarter is largely simple receding sun-washed peach cobbled promenade with embedded streetcar rails, for future buttons. Concentrate details around the middle. Setting: charming Mediterranean citrus island seaside toy town railway at midday, turquoise ocean, glinting water, distant lighthouse on right, ivory houses with terracotta roofs and orange trees, daisies and tiny pinwheels at edges. A few bright gold collectible coins with an embossed star float to the sides with bright glints. Dynamic low camera, speed on the edges, strong vanishing point, crisp hero. Luscious high-end cinematic 3D animation still, tactile plush toys and rounded painted miniature models, rich warm golden sunlight, cool cyan shadows, saturated yet clean. No borders, no writing, no watermarks, no third character.
+```
+
+### cover_mei.png
+
+参考图依次为 `cover.png`、`lulu_b.png` 和 `lulu_a.png`。
+
+```text
+Use case: stylized-concept. Edit reference 1, a finished vertical 1:2 full-bleed phone game illustration. Reference 2 is the identity and outfit of the NEW lead heroine, reference 3 the identity and outfit of the character to be moved into the window. Create a matching alternate cover where the two characters exchange places, for switching the playable character. Preserve the exact style, layout, perspective, sunny lighting, saturated color, plush textures, mint tram, sea and island scenery, coins and large clear blue sky. Keep the top 30 percent and bottom 23 percent of the image completely clear of characters for later interface. Do NOT add text, logos, borders or UI.
+The SINGLE large smiling plush animal running toward the camera mid-stride in the center must now be the girl from image 2. Render her golden-yellow, with her wide rounded orange muzzle, shiny brown oval eyes, joyful open mouth, short round ears, light blush-pink ruffled bonnet around her face, little orange top ornament with white fabric ring and two lime-green sprout leaves, matching soft pink puff sleeve romper with white collar and pink bow, and her two short golden legs. One little foot raised forward, arms out in joyful sprint, large cheerful direct gaze, no bag. The top sprout should be 31% down the picture and the bottom foot at 75%. She's the focus. Keep her comfortably centered, feet off ground, cast a soft shadow and little dust puffs below. The boy from image 3 is a much SMALLER figure in the tram window on the left, leaning out waving happily, with orange tangerine on head and green strap of white chick bag. TWO characters total. Keep the entire 1:2 frame including sky. No lettering of any kind.
 ```
 
 ### logo.png

@@ -97,6 +97,16 @@ const LuluScene = (() => {
     c.restore();
   }
 
+  function characterPreview(canvas, image, faceOnly = false) {
+    if (!image) return;
+    const c = canvas.getContext('2d');
+    const scale = faceOnly ? canvas.width * 1.15 / image.width :
+      Math.min(canvas.width / image.width, canvas.height / image.height);
+    const width = image.width * scale, height = image.height * scale;
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    c.drawImage(image, (canvas.width - width) / 2, faceOnly ? 0 : (canvas.height - height) / 2, width, height);
+  }
+
   function portrait(canvas, idle, time) {
     if (!idle || !idle.length) return;
     const c = canvas.getContext('2d');
@@ -126,15 +136,15 @@ const LuluScene = (() => {
 
     function reset() { sparks.length = 0; flights.length = 0; shake = 0; }
 
-    function home(t) {
-      if (!art.cover) {
+    function home(t, cover) {
+      if (!art[cover]) {
         ctx.fillStyle = paint(0, h, '#1bb4f4', '#a4ecff', '#ffe5ad');
         ctx.fillRect(0, 0, w, h);
         return;
       }
       const width = Math.max(w, h * .5);
       const height = width * 2, x = (w - width) / 2, y = (h - height) * .54;
-      ctx.drawImage(art.cover, x, y, width, height);
+      ctx.drawImage(art[cover], x, y, width, height);
       if (art.logo) {
         const wide = w / h > .53;
         const lw = Math.min(w * .9, h * (wide ? .358 : .406));
@@ -519,11 +529,11 @@ const LuluScene = (() => {
       ctx.restore();
     }
 
-    function accessories(sprite, action, size, run) {
+    function accessories(sprite, action, size, run, stride) {
       // Use the actual head position of this frame, especially when ducking.
       const top = (sprite.top - sprite.anchorY) * size;
       const slide = action === 'slide', jumping = action === 'jump';
-      const step = Math.sin(run.distance / frames.manifest.strideMeters * TAU);
+      const step = Math.sin(run.distance / stride * TAU);
       const hip = slide ? -.108 : jumping ? -.211 : -.177;
       const x = action === 'run' ? step * .012 : 0;
       ctx.save();
@@ -548,12 +558,13 @@ const LuluScene = (() => {
       ctx.restore();
     }
 
-    function player(run, manifest) {
+    function player(run, character) {
+      const set = frames.runners[character], manifest = set.manifest;
       const a = project(0), x = a.x + (run.x - 1) * u;
       const y = a.y - run.elevation * u;
-      const slide = run.slide > 0, size = u * 1.37;
-      const action = run.jump ? 'jump' : slide ? 'slide' : 'run';
-      const sprite = frames[action][animationIndex(run, action, manifest)];
+      const action = run.jump ? 'jump' : run.slide ? 'slide' : 'run';
+      const sprite = set[action][animationIndex(run, action, manifest)];
+      const size = u * 1.37 * sprite.scale;
       const ground = a.y - (run.fallSpeed ? 0 : run.lift * u);
       const shadow = 1 - run.height * .38;
       dot(x, ground + 1, u * .37 * shadow, u * .087 * shadow, '#67382445');
@@ -587,8 +598,9 @@ const LuluScene = (() => {
       ctx.translate(x,cy);
       if (!reduced) ctx.rotate(clamp(run.lane - run.x, -1, 1) * .18);
       if (run.invincible > 0) ctx.globalAlpha = reduced ? .8 : .57 + .43 * Math.sin(time * 21) ** 2;
+      if (sprite.mirrored) ctx.scale(-1, 1);
       ctx.drawImage(sprite.image, -size * sprite.anchorX, -size * sprite.anchorY, size, size);
-      accessories(sprite, action, size, run);
+      if (character === 'lulu') accessories(sprite, action, size, run, manifest.strideMeters);
       ctx.restore();
       if (run.magnet) {
         for (let i = 0; i < 4; i++) {
@@ -680,7 +692,7 @@ const LuluScene = (() => {
         if (ctx.globalAlpha > 0) obstacle(item);
         ctx.globalAlpha = 1;
       }
-      player(run, frames.manifest);
+      player(run, save.character);
       for (const item of objects) {
         const z = front(item);
         if (item.kind === 'ramp' || z >= 0) continue;
@@ -694,5 +706,5 @@ const LuluScene = (() => {
     return { home, draw, emit, resize, reset };
   }
 
-  return { create, boardPreview, portrait };
+  return { create, boardPreview, characterPreview, portrait };
 })();

@@ -2,7 +2,7 @@
 'use strict';
 (() => {
   const $ = id => document.getElementById(id);
-  const { Run, sanitizeSave, selectBoard, HAZARDS, BOARDS, STOPS, SECTION,
+  const { Run, sanitizeSave, selectBoard, HAZARDS, BOARDS, STOPS, CHARACTERS, SECTION,
     BOARD_TIME, CHAIN_TIME, COOLDOWN, clamp } = LuluCore;
   const SAVE_KEY = 'lulu.run.v1';
   const tips = {
@@ -13,13 +13,14 @@
   };
   const canvas = $('world');
   const ctx = canvas.getContext('2d', { alpha: false });
-  const frames = {}, art = {};
+  const frames = { runners: {}, idle: [] }, art = {};
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stage = LuluScene.create(ctx, frames, art, reduced);
   const number = n => Math.floor(n).toLocaleString('zh-CN');
   let save;
   try { save = sanitizeSave(JSON.parse(localStorage.getItem(SAVE_KEY))); }
   catch (_) { save = sanitizeSave(null); }
+  let character = CHARACTERS.find(item => item.id === save.character);
 
   let scene = 'home', panel = '', run = new Run(), settled = false;
   let gesture = null, tap = null, countdown = 0, clock = 0, last = 0;
@@ -75,6 +76,21 @@
     redraw = true;
   }
   syncSettings();
+
+  function syncCharacter() {
+    $('app').dataset.character = character.id;
+    canvas.setAttribute('aria-label', character.name + '的海岸电车之旅');
+    $('character-open').setAttribute('aria-label', '换角色，当前角色' + character.name);
+    LuluScene.characterPreview($('current-face'), art[character.id], true);
+    for (const hero of CHARACTERS) {
+      const button = $('select-' + hero.id);
+      const active = hero.id === character.id;
+      button.setAttribute('aria-pressed', String(active));
+      button.querySelector('span').textContent = active ? '使用中' : '选择';
+      LuluScene.characterPreview(button.querySelector('canvas'), art[hero.id]);
+    }
+    redraw = true;
+  }
 
   function unlockAudio() {
     if (!save.sound) return;
@@ -138,6 +154,7 @@
     panel = '';
     $('home').inert = false;
     $('pause-screen').inert = false;
+    $('result-screen').inert = false;
     redraw = true;
   }
 
@@ -184,13 +201,15 @@
   }
 
   function openPanel(name) {
-    if (panel || (scene !== 'home' && scene !== 'paused')) return;
+    if (panel || (scene !== 'home' && scene !== 'paused' && !(scene === 'over' && name === 'character'))) return;
+    if (name === 'character' && $('character-open').disabled) return;
     panel = name;
     clearGesture();
     if (name === 'board') updateShop();
     if (name === 'route') updateTravel();
     $('home').inert = true;
     $('pause-screen').inert = true;
+    $('result-screen').inert = true;
     $(panel + '-screen').hidden = false;
     $(panel + '-screen').scrollTop = 0;
   }
@@ -279,7 +298,7 @@
     settle(); goHome();
   });
   $('reload').addEventListener('click', () => location.reload());
-  for (const name of ['help', 'settings', 'board', 'route']) {
+  for (const name of ['help', 'settings', 'board', 'route', 'character']) {
     $(name + '-open').addEventListener('click', () => openPanel(name));
     $(name + '-close').addEventListener('click', closePanel);
     $(name + '-screen').addEventListener('click', e => {
@@ -287,6 +306,19 @@
     });
   }
   $('pause-settings').addEventListener('click', () => openPanel('settings'));
+  $('pause-character').addEventListener('click', () => openPanel('character'));
+  $('result-character').addEventListener('click', () => openPanel('character'));
+  CHARACTERS.forEach(hero => $('select-' + hero.id).addEventListener('click', () => {
+    if (panel !== 'character') return;
+    closePanel();
+    if (hero === character) return;
+    // Switching is cosmetic. Keep the paused run, scores and power-up timers intact.
+    character = hero;
+    save.character = hero.id;
+    syncCharacter();
+    persist();
+    if (scene === 'home') { unlockAudio(); tone(660); tone(880, .16, 'sine', .04, .08); }
+  }));
   BOARDS.forEach((board, i) => $('deck-' + i).addEventListener('click', () => {
     if (panel !== 'board' || save.board === board.id) return;
     const owned = save.owned.includes(board.id);
@@ -479,6 +511,9 @@
       }
       if (countdown === 0) { show('running'); run.resume(); }
     }
+    // A collision may open the results panel in the middle of this frame.
+    // Its portrait still needs an initial draw, even with all motion disabled.
+    const renderedScene = scene;
     if (scene === 'running') {
       // Briefly stretch the first two reaction windows for new players.
       const approaching = tutorial && run.distance < 90 && run.objects.some(item =>
@@ -495,16 +530,20 @@
       stage.draw(run, save, elapsed);
     } else if (scene === 'home') {
       if (redraw || (!panel && !reduced && clock - lastMenuFrame >= 1 / 30)) {
-        stage.home(clock); lastMenuFrame = clock;
+        stage.home(clock, character.cover); lastMenuFrame = clock;
       }
     } else {
       if (redraw) stage.draw(run, save, 0);
-      if ((scene === 'paused' || scene === 'over') && !panel && (redraw || clock - lastPetFrame >= .105)) {
-        LuluScene.portrait($(scene === 'paused' ? 'pause-pet' : 'result-pet'), frames.idle, reduced ? 0 : clock);
+      const animated = character.id === 'lulu' && !reduced;
+      if ((scene === 'paused' || scene === 'over') && !panel && (redraw || animated && clock - lastPetFrame >= .105)) {
+        const face = $(scene === 'paused' ? 'pause-pet' : 'result-pet');
+        if (character.id === 'lulu') LuluScene.portrait(face, frames.idle, reduced ? 0 : clock);
+        else LuluScene.characterPreview(face, art[character.id], true);
+        face.setAttribute('aria-label', character.name);
         lastPetFrame = clock;
       }
     }
-    redraw = false;
+    redraw = scene !== renderedScene;
   }
   requestAnimationFrame(frame);
 
@@ -552,24 +591,32 @@
       });
     }
     try {
-      const [pet, runner, scenery] = await Promise.all([
+      const [pet, runners, scenery] = await Promise.all([
         readManifest('pet/manifest.json'), readManifest('runner/manifest.json'), readManifest('art/manifest.json')
       ]);
       const jobs = Object.entries(scenery).map(([key, data]) => ({
         key, src: 'art/' + data.file, width: data.width, height: data.height, edge: data.cacheEdge
       }));
-      for (const [group, list] of Object.entries(runner.groups)) {
-        frames[group] = [];
-        list.forEach((frame, index) => jobs.push({
-          group, index, src: 'runner/' + frame.file, width: runner.width, height: runner.height,
-          edge: 384, x: frame.anchorX / runner.width, y: frame.anchorY / runner.height, top: frame.bounds[1] / runner.height
-        }));
+      // Show the selected cover first, including after a cold start with a saved character.
+      jobs.sort((a, b) => Number(b.key === character.cover) - Number(a.key === character.cover));
+      for (const { id } of CHARACTERS) {
+        const manifest = runners[id];
+        const set = frames.runners[id] = { manifest };
+        for (const [action, list] of Object.entries(manifest.groups)) {
+          const target = set[action] = [];
+          list.forEach((frame, index) => {
+            if (frame.mirrorOf !== undefined) return;
+            jobs.push({
+              target, index, src: 'runner/' + frame.file, width: manifest.width, height: manifest.height,
+              edge: manifest.cacheEdge, x: frame.anchorX / manifest.width, y: frame.anchorY / manifest.height,
+              top: frame.bounds[1] / manifest.height, scale: frame.scale || 1
+            });
+          });
+        }
       }
-      frames.idle = [];
       pet.idle.forEach((frame, index) => jobs.push({
-        group: 'idle', index, src: 'pet/' + frame.file, width: 512, height: 512, edge: 256
+        target: frames.idle, index, src: 'pet/' + frame.file, width: 512, height: 512, edge: 192
       }));
-      frames.manifest = runner;
       let completed = 0, failed = false;
       const total = jobs.length;
       async function worker() {
@@ -580,15 +627,28 @@
           catch (error) { failed = true; throw error; }
           if (failed) return;
           if (job.key) { art[job.key] = image; redraw = true; }
-          else frames[job.group][job.index] = { image, anchorX: job.x, anchorY: job.y, top: job.top };
+          else job.target[job.index] = { image, anchorX: job.x, anchorY: job.y, top: job.top, scale: job.scale };
           $('start-text').textContent = '正在热身 ' + (++completed) + ' / ' + total;
         }
       }
       await Promise.all([worker(), worker()]);
-      if (!frames.run.length || !frames.slide.length || !frames.jump.length || !frames.idle.length ||
-          ['cover','logo','tree','tram','cafe','station', ...STOPS.map(stop => stop.id)].some(key => !art[key])) {
+      for (const { id, cover } of CHARACTERS) {
+        const set = frames.runners[id];
+        if (!art[cover] || !art[id]) throw new Error('Missing character artwork: ' + id);
+        for (const action of ['run', 'jump', 'slide']) {
+          const list = set.manifest.groups[action];
+          if (!list.length) throw new Error('Missing action: ' + action);
+          list.forEach(({ mirrorOf }, i) => {
+            if (mirrorOf !== undefined) set[action][i] = Object.assign({}, set[action][mirrorOf], { mirrored: true });
+            if (!set[action][i] || !set[action][i].image) throw new Error('Incomplete animation: ' + id + ' ' + action);
+          });
+        }
+      }
+      if (!frames.idle.length || ['logo','tree','tram','cafe','station', ...STOPS.map(stop => stop.id)].some(key => !art[key])) {
         throw new Error('Incomplete game assets');
       }
+      syncCharacter();
+      $('character-open').disabled = false;
       $('start').disabled = false;
       $('start-text').textContent = '开始跑跑';
       if (panel === 'route') updateTravel();

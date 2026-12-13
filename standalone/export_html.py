@@ -22,11 +22,16 @@ def export():
     for directory in ('pet', 'runner', 'art'):
         manifest = json.loads((GAME / directory / 'manifest.json').read_text(encoding='utf-8'))
         manifests[f'{directory}/manifest.json'] = manifest
-        groups = manifest['groups'] if directory == 'runner' else manifest
-        if directory == 'art':
-            groups = {'art': manifest.values()}
-        for frames in groups.values():
+        if directory == 'runner':
+            groups = [frames for hero in manifest.values() for frames in hero['groups'].values()]
+        elif directory == 'art':
+            groups = [manifest.values()]
+        else:
+            groups = manifest.values()
+        for frames in groups:
             for frame in frames:
+                if 'mirrorOf' in frame:
+                    continue
                 path = f'{directory}/{frame["file"]}'
                 data = (GAME / path).read_bytes()
                 if hashlib.sha256(data).hexdigest() != frame['sha256']:

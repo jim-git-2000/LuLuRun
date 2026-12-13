@@ -91,6 +91,16 @@ public final class RunSmokeTest extends Instrumentation {
         } finally { screen.recycle(); }
     }
 
+    private void selectCharacter(String entry, String id) throws Exception {
+        tap(entry);
+        expect("!el('character-screen').hidden", 5);
+        SystemClock.sleep(300);
+        if ("character-open".equals(entry)) capture("characters");
+        tap("select-" + id);
+        expect("el('character-screen').hidden && el('app').dataset.character==='" + id + "'", 5);
+        expect("JSON.parse(localStorage.getItem('lulu.run.v1'))?.character==='" + id + "'", 5);
+    }
+
     @Override
     public void onStart() {
         Bundle result = new Bundle();
@@ -110,6 +120,8 @@ public final class RunSmokeTest extends Instrumentation {
             expect("JSON.parse(localStorage.getItem('lulu.run.v1'))?.sound===false", 5);
             sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
             expect("el('settings-screen').hidden", 5);
+            selectCharacter("character-open", "lumei");
+            capture("lumei");
             tap("start");
             expect("!el('hud').hidden && Number(el('distance').textContent)>0", 5);
             tap("board-action");
@@ -118,7 +130,10 @@ public final class RunSmokeTest extends Instrumentation {
             sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
             expect("!el('pause-screen').hidden", 5);
             String paused = read("el('distance').textContent");
+            expect("el('pause-pet').getAttribute('aria-label')==='噜妹'", 5);
             capture("paused");
+            selectCharacter("pause-character", "lulu");
+            expect("!el('pause-screen').hidden && el('pause-pet').getAttribute('aria-label')==='噜噜'", 5);
             if (!paused.equals(read("el('distance').textContent"))) throw new AssertionError("Pause moved");
             tap("resume");
             expect("!el('countdown').hidden", 3);
@@ -126,8 +141,11 @@ public final class RunSmokeTest extends Instrumentation {
             expect("!el('result-screen').hidden && Number(el('result-score').textContent)>0", 45);
             expect("JSON.parse(localStorage.getItem('lulu.run.v1')).runs===1", 5);
             capture("result");
+            selectCharacter("result-character", "lumei");
+            expect("el('result-pet').getAttribute('aria-label')==='噜妹'", 5);
             tap("retry");
             expect("el('result-screen').hidden && !el('hud').hidden", 5);
+            expect("el('app').dataset.character==='lumei' && JSON.parse(localStorage.getItem('lulu.run.v1')).runs===1", 5);
             result.putString("status", "LuLuRun offline game passed");
             finish(Activity.RESULT_OK, result);
         } catch (Throwable failure) {

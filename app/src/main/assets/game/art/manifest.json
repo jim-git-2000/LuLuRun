@@ -61,5 +61,26 @@
     "height": 1024,
     "cacheEdge": 256,
     "sha256": "5d1e168b5ebfad1481115d87d73549a4f24efa62a7a1bb666365ef45936dda48"
+  },
+  "lulu": {
+    "file": "lulu.png",
+    "width": 1080,
+    "height": 1457,
+    "cacheEdge": 360,
+    "sha256": "dcf82c9cdd49d01d4ffb5a9bfbd0b07f82d74e83f06dc381f56c623ae7958dfa"
+  },
+  "lumei": {
+    "file": "lumei.png",
+    "width": 1075,
+    "height": 1464,
+    "cacheEdge": 360,
+    "sha256": "c6d8d65c3d914840953446dfa1329423851ebe25be0f78b0049ea89f99fa8b3d"
+  },
+  "cover_mei": {
+    "file": "cover_mei.png",
+    "width": 887,
+    "height": 1774,
+    "cacheEdge": 1600,
+    "sha256": "9b2f81fe31e29182aed407595f700ec4608490799c2d4d1739ef092e50c7aded"
   }
 }

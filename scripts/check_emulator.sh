@@ -9,7 +9,17 @@ reports=app/build/reports/emulator
 mkdir -p "$reports"
 image="system-images;android-35;google_apis;x86_64"
 sdkmanager "emulator" "$image"
-echo no | avdmanager create avd --name LuluRunCI --package "$image" --device pixel_2
+export ANDROID_USER_HOME="$RUNNER_TEMP/lulur-run-android"
+export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+avd_path="$ANDROID_AVD_HOME/LuluRunCI.avd"
+echo no | avdmanager create avd --name LuluRunCI --package "$image" --device pixel_2 \
+    --path "$avd_path" 2>&1 | tee "$reports/avd.log"
+test -s "$avd_path/config.ini"
+# Keep the emulator lookup path explicit even if avdmanager puts the index elsewhere.
+printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd_path" > "$ANDROID_AVD_HOME/LuluRunCI.ini"
+"$ANDROID_HOME/emulator/emulator" -list-avds | tee -a "$reports/avd.log" | grep -Fx LuluRunCI
 serial=emulator-5554
 adb start-server
 # Only grant the runner's group access to KVM for this ephemeral VM.
@@ -22,7 +32,7 @@ emulator_pid=$!
 cleanup() {
     if adb -s "$serial" get-state >/dev/null 2>&1; then
         adb -s "$serial" logcat -d -b crash > "$reports/crash.log" || true
-        for shot in home running paused result failure; do
+        for shot in home characters lumei running paused result failure; do
             if adb -s "$serial" shell run-as com.lulu.run ls "files/$shot.png" >/dev/null 2>&1; then
                 adb -s "$serial" exec-out run-as com.lulu.run cat "files/$shot.png" > "$reports/$shot.png"
             fi
@@ -32,12 +42,15 @@ cleanup() {
     kill "$emulator_pid" 2>/dev/null || true
 }
 trap cleanup EXIT
-timeout 150 adb -s "$serial" wait-for-device
 for attempt in {1..120}; do
-    if [[ "$(adb -s "$serial" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then
+    if ! kill -0 "$emulator_pid" 2>/dev/null; then
+        tail -50 "$reports/emulator.log"
+        exit 1
+    fi
+    if [[ "$(adb -s "$serial" get-state 2>/dev/null)" == device ]] &&
+       [[ "$(adb -s "$serial" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then
         break
     fi
-    kill -0 "$emulator_pid"
     sleep 2
 done
 [[ "$(adb -s "$serial" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]

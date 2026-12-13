@@ -4,7 +4,8 @@ const {
   Run, HAZARDS, sanitizeSave, selectBoard, animationIndex, JUMP_TIME, SLIDE_TIME,
   RAMP, DECK, ROOF, front, SECTION, BOARD_TIME, CHAIN_TIME, COOLDOWN, BOARDS
 } = require('../app/src/main/assets/game/core.js');
-const animation = require('../app/src/main/assets/game/runner/manifest.json');
+const runners = require('../app/src/main/assets/game/runner/manifest.json');
+const animation = runners.lulu;
 
 function emptyRun() {
   const run = new Run(2026);
@@ -187,11 +188,38 @@ test('finished run stops producing distance, coins and duplicate crash events', 
 test('corrupt or future saves cannot break scores or settings', () => {
   assert.deepEqual(sanitizeSave(null), {
     best: 0, bank: 0, runs: 0, distance: 0, bestChain: 0, furthest: 0, sound: true, music: true,
-    buttons: false, tutorial: false, owned: ['citrus'], board: 'citrus', stop: 0
+    buttons: false, tutorial: false, owned: ['citrus'], board: 'citrus', stop: 0, character: 'lulu'
   });
   const save = sanitizeSave({ best: -10, bank: Infinity, runs: '3', distance: 2.9, sound: false, buttons: true });
   assert.equal(save.best, 0); assert.equal(save.bank, 0); assert.equal(save.runs, 0);
   assert.equal(save.distance, 2); assert.equal(save.sound, false); assert.equal(save.buttons, true);
+});
+
+test('character selection survives a round trip and safely defaults in old or invalid saves', () => {
+  for (const character of [null, '', undefined, {}, 'other', 'constructor', ['lumei']]) {
+    assert.equal(sanitizeSave({ character }).character, 'lulu');
+  }
+  for (const character of Object.keys(runners)) {
+    const save = sanitizeSave({ character, bank: 87, stop: 2, furthest: 1500 });
+    assert.equal(save.character, character);
+    assert.deepEqual(sanitizeSave(JSON.parse(JSON.stringify(save))), save);
+  }
+});
+
+test('both characters use all eight running poses and every jump and slide phase', () => {
+  for (const manifest of Object.values(runners)) {
+    const run = emptyRun();
+    for (const name of ['run', 'jump', 'slide']) {
+      const seen = new Set();
+      for (let tick = 0; tick < 120; tick++) {
+        run.distance = tick / 120 * manifest.strideMeters;
+        run.jump = name === 'jump' ? JUMP_TIME * (1 - tick / 120) : 0;
+        run.slide = name === 'slide' ? SLIDE_TIME * (1 - tick / 120) : 0;
+        seen.add(animationIndex(run, name, manifest));
+      }
+      assert.deepEqual([...seen], manifest.groups[name].map((_, index) => index));
+    }
+  }
 });
 
 test('run animation follows distance and stays frozen while paused', () => {

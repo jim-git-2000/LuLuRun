@@ -12,6 +12,10 @@
   // Elevations are in lane widths. Longitudinal distances are in metres.
   const ROOF = 1.26, LEAP = 1.01, CHAIN_TIME = 2.2, SECTION = 450;
   const BOARD_TIME = 10, COOLDOWN = 22, POWER_TIME = 9;
+  const CHARACTERS = [
+    { id: 'lulu', name: '噜噜', cover: 'cover' },
+    { id: 'lumei', name: '噜妹', cover: 'cover_mei' }
+  ];
   const STOPS = [
     { id: 'coast', name: '橘子海岸' },
     { id: 'fair', name: '落日乐园' },
@@ -291,6 +295,7 @@
     const owned = BOARDS.filter(b => !b.price || Array.isArray(v.owned) && v.owned.includes(b.id)).map(b => b.id);
     const furthest = number('furthest');
     return {
+      character: CHARACTERS.some(hero => hero.id === v.character) ? v.character : CHARACTERS[0].id,
       best: number('best'), bank: number('bank'), runs: number('runs'), distance: number('distance'),
       bestChain: number('bestChain'), furthest, sound: v.sound !== false, music: v.music !== false,
       buttons: v.buttons === true, tutorial: v.tutorial === true, owned,
@@ -322,5 +327,5 @@
 
   return { Run, seededRandom, sanitizeSave, selectBoard, animationIndex, front, rampHeight, clamp,
     STEP, JUMP_TIME, SLIDE_TIME, HAZARDS, RAMP, DECK, ROOF, LEAP, TRAIN_LENGTH, CHAIN_TIME, SECTION,
-    BOARD_TIME, COOLDOWN, POWER_TIME, BOARDS, STOPS };
+    BOARD_TIME, COOLDOWN, POWER_TIME, BOARDS, STOPS, CHARACTERS };
 });

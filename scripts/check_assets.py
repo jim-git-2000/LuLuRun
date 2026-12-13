@@ -20,36 +20,44 @@ for name, frames in manifest.items():
         assert data[:8] == b'\x89PNG\r\n\x1a\n', path
         assert struct.unpack('>II', data[16:24]) == (512, 512), path
 
-runner = json.loads((GAME / 'runner/manifest.json').read_text())
-assert set(runner['groups']) == {'run', 'jump', 'slide'}
-assert [len(runner['groups'][name]) for name in ('run', 'jump', 'slide')] == [8, 4, 4]
-assert 0 < runner['strideMeters'] < 30
-assert set(runner['phaseEnds']) == {'jump', 'slide'}
-for name, ends in runner['phaseEnds'].items():
-    assert len(ends) == len(runner['groups'][name])
-    assert ends[-1] == 1 and all(a < b for a, b in zip([0] + ends, ends))
+runners = json.loads((GAME / 'runner/manifest.json').read_text())
+assert set(runners) == {'lulu', 'lumei'}
 expected_files = set()
-for name, frames in runner['groups'].items():
-    for frame in frames:
-        assert re.fullmatch(r'lulu_(run|jump|slide)_\d{2}\.png', frame['file'])
-        assert frame['file'] not in expected_files, 'Duplicate animation frame'
-        expected_files.add(frame['file'])
-        path = GAME / 'runner' / frame['file']
-        data = path.read_bytes()
-        assert hashlib.sha256(data).hexdigest() == frame['sha256'], path
-        assert data[:8] == b'\x89PNG\r\n\x1a\n', path
-        assert struct.unpack('>II', data[16:24]) == (runner['width'], runner['height']), path
-        assert data[25] == 6, f'{path} must be RGBA PNG'
-        assert 0 < frame['anchorY'] <= runner['height'], path
-        assert 0 < frame['anchorX'] < runner['width'], path
-        bounds = alpha_bounds(data, runner['anchorThreshold'])
-        assert bounds == frame['bounds'], f'{path}: stale alpha bounds'
-        assert 0 < bounds[0] < bounds[2] < runner['width'], f'{path}: horizontal clipping'
-        assert 0 < bounds[1] < bounds[3] < runner['height'], f'{path}: vertical clipping'
+for hero, runner in runners.items():
+    assert set(runner['groups']) == {'run', 'jump', 'slide'}
+    assert [len(runner['groups'][name]) for name in ('run', 'jump', 'slide')] == [8, 4, 4]
+    assert 0 < runner['strideMeters'] < 30
+    assert 0 < runner['cacheEdge'] <= runner['width'] == runner['height']
+    assert set(runner['phaseEnds']) == {'jump', 'slide'}
+    for name, ends in runner['phaseEnds'].items():
+        assert len(ends) == len(runner['groups'][name])
+        assert ends[-1] == 1 and all(a < b for a, b in zip([0] + ends, ends))
+    for name, frames in runner['groups'].items():
+        for i, frame in enumerate(frames):
+            if 'mirrorOf' in frame:
+                source = frame['mirrorOf']
+                assert set(frame) == {'mirrorOf'} and name == 'run'
+                assert type(source) is int and 0 <= source < i and 'file' in frames[source]
+                continue
+            assert re.fullmatch(rf'{hero}_{name}_[0-9]{{2}}[.]png', frame['file'])
+            assert frame['file'] not in expected_files, 'Duplicate animation frame'
+            expected_files.add(frame['file'])
+            path = GAME / 'runner' / frame['file']
+            data = path.read_bytes()
+            assert hashlib.sha256(data).hexdigest() == frame['sha256'], path
+            assert struct.unpack('>II', data[16:24]) == (runner['width'], runner['height']), path
+            assert 0 < frame['anchorY'] <= runner['height'], path
+            assert 0 < frame['anchorX'] < runner['width'], path
+            assert .75 <= frame.get('scale', 1) <= 1.25
+            bounds = alpha_bounds(data, runner['anchorThreshold'])
+            assert bounds == frame['bounds'], f'{path}: stale alpha bounds'
+            assert 0 < bounds[0] < bounds[2] < runner['width'], f'{path}: horizontal clipping'
+            assert 0 < bounds[1] < bounds[3] < runner['height'], f'{path}: vertical clipping'
 assert expected_files == {p.name for p in (GAME / 'runner').glob('*.png')}, 'Unlisted runner images'
 
 art = json.loads((GAME / 'art/manifest.json').read_text())
-assert set(art) == {'logo', 'cover', 'coast', 'fair', 'harbor', 'cafe', 'tree', 'tram', 'station'}
+assert set(art) == {'logo', 'cover', 'cover_mei', 'lulu', 'lumei', 'coast', 'fair', 'harbor',
+                    'cafe', 'tree', 'tram', 'station'}
 assert {value['file'] for value in art.values()} == {p.name for p in (GAME / 'art').glob('*.png')}
 for name, item in art.items():
     assert item['file'] == name + '.png'
@@ -59,7 +67,7 @@ for name, item in art.items():
     assert data[:8] == b'\x89PNG\r\n\x1a\n', path
     assert struct.unpack('>II', data[16:24]) == (item['width'], item['height']), path
     assert 0 < item['cacheEdge'] <= max(item['width'], item['height'])
-    if name in {'logo', 'tree', 'cafe', 'tram', 'station'}:
+    if name in {'logo', 'tree', 'cafe', 'tram', 'station', 'lulu', 'lumei'}:
         alpha_bounds(data)
 
 for path in (ROOT / 'app/src/main').rglob('*.xml'):

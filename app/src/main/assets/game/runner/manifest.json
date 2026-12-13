@@ -1,220 +1,420 @@
 {
-  "width": 1254,
-  "height": 1254,
-  "anchorThreshold": 64,
-  "strideMeters": 10,
-  "phaseEnds": {
-    "jump": [
-      0.12,
-      0.42,
-      0.8,
-      1
-    ],
-    "slide": [
-      0.12,
-      0.5,
-      0.9,
-      1
-    ]
+  "lulu": {
+    "width": 1254,
+    "height": 1254,
+    "anchorThreshold": 64,
+    "strideMeters": 10,
+    "phaseEnds": {
+      "jump": [
+        0.12,
+        0.42,
+        0.8,
+        1
+      ],
+      "slide": [
+        0.12,
+        0.5,
+        0.9,
+        1
+      ]
+    },
+    "groups": {
+      "run": [
+        {
+          "file": "lulu_run_01.png",
+          "anchorX": 627,
+          "anchorY": 1128,
+          "bounds": [
+            335,
+            132,
+            919,
+            1126
+          ],
+          "sha256": "f523d306f4b98272da3e9c317e2850b71ff94033608c3f8fa7ffc0be2cba4698"
+        },
+        {
+          "file": "lulu_run_08.png",
+          "anchorX": 627,
+          "anchorY": 1128,
+          "bounds": [
+            333,
+            132,
+            923,
+            1108
+          ],
+          "sha256": "0c98c575e9aee1a8381d23040520364034b29423046ee1df1a32e2cbae377506"
+        },
+        {
+          "file": "lulu_run_07.png",
+          "anchorX": 627,
+          "anchorY": 1128,
+          "bounds": [
+            354,
+            132,
+            939,
+            1079
+          ],
+          "sha256": "32539fb73a8056502dbe0b08becea6d9bca63597ce699fa4ce4beea7e35cc7ad"
+        },
+        {
+          "file": "lulu_run_03.png",
+          "anchorX": 627,
+          "anchorY": 1128,
+          "bounds": [
+            341,
+            132,
+            921,
+            1112
+          ],
+          "sha256": "72c3893509f07cdb223678d2b74dd3cb35ace3d7541441e87a72d44d16c1876b"
+        },
+        {
+          "file": "lulu_run_05.png",
+          "anchorX": 627,
+          "anchorY": 1128,
+          "bounds": [
+            333,
+            131,
+            921,
+            1126
+          ],
+          "sha256": "4e84672a10f46fecc3c5f9109e446d95bf748a5c3ce9adce2ac1c05a85827546"
+        },
+        {
+          "file": "lulu_run_04.png",
+          "anchorX": 627,
+          "anchorY": 1128,
+          "bounds": [
+            331,
+            132,
+            920,
+            1115
+          ],
+          "sha256": "299a6523325d7434db067318d54bcc33973e884725f74c7e69cd3488566164d7"
+        },
+        {
+          "file": "lulu_run_06.png",
+          "anchorX": 627,
+          "anchorY": 1128,
+          "bounds": [
+            326,
+            131,
+            922,
+            1097
+          ],
+          "sha256": "28df86a76c22cae627860f32c4302de09141c893c49da86110db65105111ddfd"
+        },
+        {
+          "file": "lulu_run_02.png",
+          "anchorX": 627,
+          "anchorY": 1128,
+          "bounds": [
+            342,
+            133,
+            921,
+            1082
+          ],
+          "sha256": "160cc87c1fce1cb75cd95c86b34f28e16438684a0a6cce894c3afba9f50e5a5a"
+        }
+      ],
+      "jump": [
+        {
+          "file": "lulu_jump_01.png",
+          "anchorX": 627,
+          "anchorY": 1128,
+          "bounds": [
+            290,
+            131,
+            969,
+            1107
+          ],
+          "sha256": "d75d94c9908448a7ae042734ea9554aa62ab425c698a73bab49a78718955888a"
+        },
+        {
+          "file": "lulu_jump_02.png",
+          "anchorX": 627,
+          "anchorY": 1128,
+          "bounds": [
+            279,
+            130,
+            975,
+            1044
+          ],
+          "sha256": "44a61c74f86757e1980ac1624058119909d102106d6d73e253ff86ee02abe88d"
+        },
+        {
+          "file": "lulu_jump_03.png",
+          "anchorX": 627,
+          "anchorY": 1128,
+          "bounds": [
+            294,
+            131,
+            960,
+            1050
+          ],
+          "sha256": "3f5c25b8bd9135dd4d6f933680d537985e8d4fad42a4224bf13c054310d2159f"
+        },
+        {
+          "file": "lulu_jump_04.png",
+          "anchorX": 627,
+          "anchorY": 1069,
+          "bounds": [
+            347,
+            144,
+            924,
+            1069
+          ],
+          "sha256": "feba41dbd209dbe0b6a78f8b5a6bb9c1db39f7c1c4d81d2d6ec8821b1ebef907"
+        }
+      ],
+      "slide": [
+        {
+          "file": "lulu_slide_01.png",
+          "anchorX": 627,
+          "anchorY": 1045,
+          "bounds": [
+            362,
+            275,
+            919,
+            1045
+          ],
+          "sha256": "606d5592cfe7d4665c8eaab8b8b26fdf5996648be17467dbd0dc423a1fe9610e"
+        },
+        {
+          "file": "lulu_slide_02.png",
+          "anchorX": 627,
+          "anchorY": 1065,
+          "bounds": [
+            334,
+            379,
+            930,
+            1065
+          ],
+          "sha256": "7b8b18dbd5d2c60641135e21d06fdc3795a20625cd37bcb3eb567a748698fc1e"
+        },
+        {
+          "file": "lulu_slide_03.png",
+          "anchorX": 627,
+          "anchorY": 1065,
+          "bounds": [
+            307,
+            378,
+            952,
+            1065
+          ],
+          "sha256": "9f8290ecaa46ebe59c4b73d2e8b45b7aa3edace1ea4e44e81c44890e1ee8ee64"
+        },
+        {
+          "file": "lulu_slide_04.png",
+          "anchorX": 627,
+          "anchorY": 1045,
+          "bounds": [
+            359,
+            274,
+            920,
+            1045
+          ],
+          "sha256": "5d6a016c6584670f618d85b9bcf555ab8a6e6c2e9ad356e8999f7a90d6f266ae"
+        }
+      ]
+    },
+    "cacheEdge": 320
   },
-  "groups": {
-    "run": [
-      {
-        "file": "lulu_run_01.png",
-        "anchorX": 627,
-        "anchorY": 1128,
-        "bounds": [
-          335,
-          132,
-          919,
-          1126
-        ],
-        "sha256": "f523d306f4b98272da3e9c317e2850b71ff94033608c3f8fa7ffc0be2cba4698"
-      },
-      {
-        "file": "lulu_run_08.png",
-        "anchorX": 627,
-        "anchorY": 1128,
-        "bounds": [
-          333,
-          132,
-          923,
-          1108
-        ],
-        "sha256": "0c98c575e9aee1a8381d23040520364034b29423046ee1df1a32e2cbae377506"
-      },
-      {
-        "file": "lulu_run_07.png",
-        "anchorX": 627,
-        "anchorY": 1128,
-        "bounds": [
-          354,
-          132,
-          939,
-          1079
-        ],
-        "sha256": "32539fb73a8056502dbe0b08becea6d9bca63597ce699fa4ce4beea7e35cc7ad"
-      },
-      {
-        "file": "lulu_run_03.png",
-        "anchorX": 627,
-        "anchorY": 1128,
-        "bounds": [
-          341,
-          132,
-          921,
-          1112
-        ],
-        "sha256": "72c3893509f07cdb223678d2b74dd3cb35ace3d7541441e87a72d44d16c1876b"
-      },
-      {
-        "file": "lulu_run_05.png",
-        "anchorX": 627,
-        "anchorY": 1128,
-        "bounds": [
-          333,
-          131,
-          921,
-          1126
-        ],
-        "sha256": "4e84672a10f46fecc3c5f9109e446d95bf748a5c3ce9adce2ac1c05a85827546"
-      },
-      {
-        "file": "lulu_run_04.png",
-        "anchorX": 627,
-        "anchorY": 1128,
-        "bounds": [
-          331,
-          132,
-          920,
-          1115
-        ],
-        "sha256": "299a6523325d7434db067318d54bcc33973e884725f74c7e69cd3488566164d7"
-      },
-      {
-        "file": "lulu_run_06.png",
-        "anchorX": 627,
-        "anchorY": 1128,
-        "bounds": [
-          326,
-          131,
-          922,
-          1097
-        ],
-        "sha256": "28df86a76c22cae627860f32c4302de09141c893c49da86110db65105111ddfd"
-      },
-      {
-        "file": "lulu_run_02.png",
-        "anchorX": 627,
-        "anchorY": 1128,
-        "bounds": [
-          342,
-          133,
-          921,
-          1082
-        ],
-        "sha256": "160cc87c1fce1cb75cd95c86b34f28e16438684a0a6cce894c3afba9f50e5a5a"
-      }
-    ],
-    "jump": [
-      {
-        "file": "lulu_jump_01.png",
-        "anchorX": 627,
-        "anchorY": 1128,
-        "bounds": [
-          290,
-          131,
-          969,
-          1107
-        ],
-        "sha256": "d75d94c9908448a7ae042734ea9554aa62ab425c698a73bab49a78718955888a"
-      },
-      {
-        "file": "lulu_jump_02.png",
-        "anchorX": 627,
-        "anchorY": 1128,
-        "bounds": [
-          279,
-          130,
-          975,
-          1044
-        ],
-        "sha256": "44a61c74f86757e1980ac1624058119909d102106d6d73e253ff86ee02abe88d"
-      },
-      {
-        "file": "lulu_jump_03.png",
-        "anchorX": 627,
-        "anchorY": 1128,
-        "bounds": [
-          294,
-          131,
-          960,
-          1050
-        ],
-        "sha256": "3f5c25b8bd9135dd4d6f933680d537985e8d4fad42a4224bf13c054310d2159f"
-      },
-      {
-        "file": "lulu_jump_04.png",
-        "anchorX": 627,
-        "anchorY": 1069,
-        "bounds": [
-          347,
-          144,
-          924,
-          1069
-        ],
-        "sha256": "feba41dbd209dbe0b6a78f8b5a6bb9c1db39f7c1c4d81d2d6ec8821b1ebef907"
-      }
-    ],
-    "slide": [
-      {
-        "file": "lulu_slide_01.png",
-        "anchorX": 627,
-        "anchorY": 1045,
-        "bounds": [
-          362,
-          275,
-          919,
-          1045
-        ],
-        "sha256": "606d5592cfe7d4665c8eaab8b8b26fdf5996648be17467dbd0dc423a1fe9610e"
-      },
-      {
-        "file": "lulu_slide_02.png",
-        "anchorX": 627,
-        "anchorY": 1065,
-        "bounds": [
-          334,
-          379,
-          930,
-          1065
-        ],
-        "sha256": "7b8b18dbd5d2c60641135e21d06fdc3795a20625cd37bcb3eb567a748698fc1e"
-      },
-      {
-        "file": "lulu_slide_03.png",
-        "anchorX": 627,
-        "anchorY": 1065,
-        "bounds": [
-          307,
-          378,
-          952,
-          1065
-        ],
-        "sha256": "9f8290ecaa46ebe59c4b73d2e8b45b7aa3edace1ea4e44e81c44890e1ee8ee64"
-      },
-      {
-        "file": "lulu_slide_04.png",
-        "anchorX": 627,
-        "anchorY": 1045,
-        "bounds": [
-          359,
-          274,
-          920,
-          1045
-        ],
-        "sha256": "5d6a016c6584670f618d85b9bcf555ab8a6e6c2e9ad356e8999f7a90d6f266ae"
-      }
-    ]
+  "lumei": {
+    "width": 1254,
+    "height": 1254,
+    "anchorThreshold": 64,
+    "cacheEdge": 320,
+    "strideMeters": 10,
+    "phaseEnds": {
+      "jump": [
+        0.12,
+        0.36,
+        0.72,
+        1
+      ],
+      "slide": [
+        0.12,
+        0.49,
+        0.88,
+        1
+      ]
+    },
+    "groups": {
+      "run": [
+        {
+          "file": "lumei_run_01.png",
+          "anchorX": 622,
+          "anchorY": 1176,
+          "scale": 0.92,
+          "bounds": [
+            318,
+            77,
+            916,
+            1176
+          ],
+          "sha256": "f42b5b61150db7f1454f585556869bcbefdc327e27650420eb9a7923ee954215"
+        },
+        {
+          "file": "lumei_run_02.png",
+          "anchorX": 622,
+          "anchorY": 1176,
+          "scale": 0.92,
+          "bounds": [
+            319,
+            75,
+            927,
+            1170
+          ],
+          "sha256": "c879d885bdc8c1fc5700791f21a8324d51513fc6531cc2ab17f2b86622d3c040"
+        },
+        {
+          "file": "lumei_run_03.png",
+          "anchorX": 622,
+          "anchorY": 1176,
+          "scale": 0.92,
+          "bounds": [
+            320,
+            75,
+            918,
+            1156
+          ],
+          "sha256": "778249d506e5a91809fcd6a2630153fe9ae2ff2d028b7b5dcc7fcf6a8175addf"
+        },
+        {
+          "file": "lumei_run_04.png",
+          "anchorX": 622,
+          "anchorY": 1176,
+          "scale": 0.92,
+          "bounds": [
+            318,
+            75,
+            920,
+            1144
+          ],
+          "sha256": "454ebc15424b166786e997031b57226c614b6f4f0c799ff6df33c3516463403e"
+        },
+        {
+          "mirrorOf": 0
+        },
+        {
+          "mirrorOf": 1
+        },
+        {
+          "mirrorOf": 2
+        },
+        {
+          "mirrorOf": 3
+        }
+      ],
+      "jump": [
+        {
+          "file": "lumei_jump_01.png",
+          "anchorX": 622,
+          "anchorY": 1188,
+          "scale": 0.91,
+          "bounds": [
+            292,
+            63,
+            950,
+            1188
+          ],
+          "sha256": "ad55f262bb199ea1e408c7484980c0489b80ab1547b395dd5b43088422c0dfa0"
+        },
+        {
+          "file": "lumei_jump_02.png",
+          "anchorX": 622,
+          "anchorY": 1184,
+          "scale": 0.91,
+          "bounds": [
+            264,
+            72,
+            987,
+            1111
+          ],
+          "sha256": "a3d3fa83efdf1be9bd9eeb9d18ff7df7e1e5101d6e668713c8ebf413415cac7c"
+        },
+        {
+          "file": "lumei_jump_03.png",
+          "anchorX": 622,
+          "anchorY": 1184,
+          "scale": 0.91,
+          "bounds": [
+            272,
+            71,
+            978,
+            1046
+          ],
+          "sha256": "bf45788e71eed23d5ccbbd7026aea7149fddf97fc599fd2827f18486883a06af"
+        },
+        {
+          "file": "lumei_jump_04.png",
+          "anchorX": 622,
+          "anchorY": 1193,
+          "scale": 0.9,
+          "bounds": [
+            258,
+            66,
+            987,
+            1193
+          ],
+          "sha256": "92d67023d01b0976844cd46451a82341d673fc87f72315083ef1aee35a585cde"
+        }
+      ],
+      "slide": [
+        {
+          "file": "lumei_slide_01.png",
+          "anchorX": 622,
+          "anchorY": 1108,
+          "scale": 0.92,
+          "bounds": [
+            299,
+            255,
+            950,
+            1108
+          ],
+          "sha256": "aeccb480789ccf9e5aa9e6e3a073d6d69e8442145ecc1c7e1526dbc078b97aa4"
+        },
+        {
+          "file": "lumei_slide_02.png",
+          "anchorX": 624,
+          "anchorY": 1073,
+          "scale": 1.03,
+          "bounds": [
+            350,
+            417,
+            898,
+            1073
+          ],
+          "sha256": "c76c6de2072030bf7aad4714e189b88da7385e31a104059c8fb2b3d75cb60e66"
+        },
+        {
+          "file": "lumei_slide_03.png",
+          "anchorX": 622,
+          "anchorY": 1086,
+          "scale": 1.03,
+          "bounds": [
+            345,
+            428,
+            901,
+            1086
+          ],
+          "sha256": "1d5e921ece8a50ca92e587e553802b0a4098c5c9fdb07fc772dc104896531a71"
+        },
+        {
+          "file": "lumei_slide_04.png",
+          "anchorX": 622,
+          "anchorY": 1123,
+          "scale": 0.9,
+          "bounds": [
+            315,
+            255,
+            933,
+            1123
+          ],
+          "sha256": "4ebcd5925b312b91c8d52062d1779886ce2454eb3b6c33c3f69078d7f27e2641"
+        }
+      ]
+    }
   }
 }

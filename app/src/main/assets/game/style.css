@@ -84,12 +84,32 @@ button:disabled { cursor: default }
   width: 22%; height: 100%; left: -40%; transform: skewX(-25deg); animation: shine 4s ease-in-out infinite;
 }
 @keyframes shine { 0%, 70% { left: -40% } 98%, 100% { left: 140% } }
-.home-links { gap: 10px; width: 100%; max-width: 375px }
+.home-links { gap: 7px; width: 100%; max-width: 415px }
 .home-links button {
-  height: clamp(43px, 5.4vh, 56px); flex: 1; gap: 6px; border-radius: 24px;
+  height: clamp(43px, 5.4vh, 56px); flex: 1; gap: 4px; border-radius: 24px;
   font-size: 15px; white-space: nowrap; font-weight: 850;
 }
-.home-links svg { width: 25px; height: 25px }
+.home-links svg { width: 22px; height: 22px }
+#character-open { flex: 1.34; gap: 2px }
+#character-open:disabled { opacity: .7 }
+#current-face { width: 31px; height: 31px; border-radius: 50% }
+.character-list { display: flex; gap: 12px; margin: 22px 0 14px }
+.character-list button {
+  flex: 1; min-width: 0; flex-direction: column; border: 2px solid #ead7b4;
+  border-radius: 21px; padding: 12px 3px; gap: 7px;
+  background: linear-gradient(#ffecbd, #fffefa 78%); box-shadow: 0 3px #e6ca98;
+}
+.character-list #select-lumei { background: linear-gradient(#ffdae0, #fffefa 78%) }
+.character-list button[aria-pressed="true"] { border-color: #069a93; box-shadow: 0 3px #047977 }
+.character-list canvas { width: 90%; max-width: 123px; height: auto; pointer-events: none }
+.character-list strong { font-size: 18px; font-weight: 900 }
+.character-list span { border-radius: 24px; background: #ffdf99; color: #864115; padding: 5px 17px; font-size: 13px }
+.character-list button[aria-pressed="true"] span { background: #038579; color: white }
+#character-tip { font-size: 12px }
+.result-links { display: flex; justify-content: center; align-items: center }
+.result-links .text-button { margin-left: 0; margin-right: 0; padding: 0 18px }
+.result-links button + button { position: relative }
+.result-links button + button::before { content: ""; position: absolute; left: 0; height: 15px; width: 1px; background: #d8c6a8 }
 
 /* The centre of the track stays visible through the HUD. */
 .hud-top { align-items: flex-start }
@@ -198,9 +218,10 @@ p { font-size: 13px; color: var(--muted); margin: 12px 0 18px; line-height: 1.6;
   .counter svg { width: 25px; height: 25px }
   .circle { height: 42px; width: 42px }
   .home-bottom { gap: 15px; bottom: max(12px, env(safe-area-inset-bottom)) }
-  .home-links { gap: 7px }
-  .home-links button { gap: 3px; font-size: 14px }
-  .home-links svg { width: 22px; height: 22px }
+  .home-links { gap: 5px }
+  .home-links button { gap: 2px; font-size: 13px }
+  .home-links svg { width: 19px; height: 19px }
+  #current-face { width: 26px; height: 26px }
   .modal-layer { padding: 14px }
   .modal { padding: 20px 15px 15px }
   .choices button { padding: 7px; gap: 6px }
